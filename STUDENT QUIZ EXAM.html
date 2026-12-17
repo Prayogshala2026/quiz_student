@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RSBVP-2026 | Student Examination Portal</title>
+  <style>
+    :root {
+      --bg: #fdfaf3;
+      --card: #ffffff;
+      --primary: #5c1916;
+      --primary-dark: #3f100e;
+      --accent: #c85a32;
+      --navy: #14284b;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2d9c8;
+      --success: #15803d;
+      --danger: #b91c1c;
+      --warning: #b45309;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Oriya', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--navy) 100%);
+      color: #fff;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid var(--accent);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .brand h1 { font-size: 1.15rem; letter-spacing: 0.4px; }
+    .brand p { font-size: 0.78rem; opacity: 0.9; margin-top: 2px; }
+    .badge {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .view { display: none; flex: 1; padding: 16px; max-width: 1280px; width: 100%; margin: 0 auto; }
+    .view.active { display: flex; flex-direction: column; }
+
+    .login-wrap {
+      margin: auto;
+      max-width: 490px;
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 5px solid var(--primary);
+      border-radius: 12px;
+      padding: 26px;
+      box-shadow: 0 10px 25px rgba(20,40,75,0.08);
+    }
+    .login-wrap h2 { color: var(--primary); font-size: 1.35rem; margin-bottom: 4px; }
+    .login-wrap .sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 16px; }
+
+    .schedule-gate {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid var(--navy);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 0.85rem;
+      color: var(--navy);
+    }
+    .schedule-gate.waiting {
+      background: #fffbeb;
+      border-color: #fde68a;
+      border-left-color: var(--warning);
+      color: #78350f;
+    }
+    .schedule-gate.closed {
+      background: #fef2f2;
+      border-color: #fecaca;
+      border-left-color: var(--danger);
+      color: #7f1d1d;
+    }
+    .gate-countdown {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-weight: 600; font-size: 0.86rem; margin-bottom: 6px; color: var(--navy); }
+    .form-group input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.98rem;
+      user-select: text;
+    }
+    .form-group input:focus { outline: none; border-color: var(--primary); }
+
+    .rules-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-left: 4px solid var(--danger);
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      color: #7f1d1d;
+      margin-bottom: 18px;
+      line-height: 1.45;
+    }
+    .rules-box strong { display: block; margin-bottom: 4px; font-size: 0.86rem; }
+    .rules-box ul { padding-left: 18px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 18px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
+    .btn-outline { background: #fff; border: 1.5px solid #cbd5e1; color: var(--text); }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { background: #166534; }
+    .btn-accent { background: var(--accent); color: #fff; }
+
+    #viewExam.active {
+      height: calc(100vh - 64px);
+      overflow: hidden;
+      padding: 12px;
+    }
+    .exam-topbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .student-meta { font-size: 0.88rem; }
+    .student-meta strong { color: var(--navy); }
+    .status-pills { display: flex; align-items: center; gap: 10px; }
+    .pill {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+    .pill-timer { background: #eff6ff; color: var(--navy); border: 1px solid #bfdbfe; font-variant-numeric: tabular-nums; }
+    .pill-timer.urgent { background: #fef2f2; color: var(--danger); border-color: #fca5a5; animation: pulse 1s infinite; }
+    .pill-strike { background: #fff7ed; color: var(--warning); border: 1px solid #fed7aa; }
+    @keyframes pulse { 50% { opacity: 0.65; } }
+
+    .exam-grid {
+      display: grid;
+      grid-template-columns: 1fr 270px;
+      gap: 12px;
+      flex: 1;
+      min-height: 0;
+    }
+    @media (max-width: 860px) {
+      #viewExam.active { height: auto; overflow: visible; }
+      .exam-grid { grid-template-columns: 1fr; }
+    }
+
+    .question-pane {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+    .q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .q-num { font-weight: 800; color: var(--primary); font-size: 1.05rem; }
+    .q-body { font-size: 0.96rem; line-height: 1.55; margin-bottom: 14px; }
+    .q-en { font-weight: 600; color: #0f172a; margin-bottom: 8px; }
+    .q-od { color: #334155; font-size: 0.94rem; background: #faf7f0; padding: 10px 12px; border-radius: 8px; border-left: 3px solid var(--accent); }
+
+    .options-list { display: flex; flex-direction: column; gap: 9px; margin-bottom: 16px; }
+    .option-item {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 11px 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: 0.12s ease;
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+    .option-item:hover { border-color: var(--navy); background: #f8fafc; }
+    .option-item.selected { border-color: var(--primary); background: #fdf2f2; font-weight: 600; }
+    .opt-key {
+      min-width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+    .option-item.selected .opt-key { background: var(--primary); color: #fff; }
+
+    .q-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .palette-pane {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+    .palette-title { font-weight: 700; font-size: 0.9rem; color: var(--navy); margin-bottom: 10px; }
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .p-btn {
+      padding: 8px 0;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #fff;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .p-btn.current { outline: 2px solid var(--navy); outline-offset: 1px; }
+    .p-btn.answered { background: var(--success); color: #fff; border-color: var(--success); }
+    .p-btn.review { background: var(--warning); color: #fff; border-color: var(--warning); }
+
+    .legend { font-size: 0.76rem; color: var(--muted); display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+    .legend span { display: flex; align-items: center; gap: 5px; }
+    .dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+
+    .result-wrap {
+      max-width: 820px;
+      width: 100%;
+      margin: 16px auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 5px solid var(--success);
+      border-radius: 12px;
+      padding: 24px;
+    }
+    .result-wrap.violated { border-top-color: var(--danger); }
+    .violation-banner {
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin: 16px 0;
+    }
+    .score-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+    }
+    .score-box .val { font-size: 1.4rem; font-weight: 800; color: var(--navy); }
+    .score-box .lbl { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .review-list { margin-top: 18px; display: flex; flex-direction: column; gap: 10px; max-height: 420px; overflow-y: auto; }
+    .rev-item { border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; font-size: 0.86rem; }
+    .rev-item.ok { border-left: 4px solid var(--success); background: #f0fdf4; }
+    .rev-item.bad { border-left: 4px solid var(--danger); background: #fef2f2; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <h1>RSBVP-2026 ONLINE QUIZ EXAMINATION</h1>
+      <p>Student Examination Portal • Bilingual (English &amp; ଓଡ଼ିଆ)</p>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <div class="badge" id="headerClock">Candidate Mode</div>
+    </div>
+  </header>
+
+  <section id="viewLogin" class="view active">
+    <div class="login-wrap">
+      <h2>Student Candidate Login</h2>
+      <p class="sub">Enter your details carefully to begin the examination.</p>
+
+      <div id="qrBanner" style="display:none; background:#f0fdf4; border:1px solid #bbf7d0; border-left:4px solid #15803d; color:#166534; padding:10px 12px; border-radius:8px; font-size:0.83rem; margin-bottom:14px;">
+        <strong>&#10003; QR Exam Pass Verified:</strong> <span id="qrBannerText">Loaded exam configuration via QR Code.</span>
+      </div>
+
+      <div id="scheduleGate" class="schedule-gate">
+        <div id="gateLabel">Checking examination schedule...</div>
+        <div id="gateCountdown" class="gate-countdown" style="display:none;"></div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:14px; background:#f8fafc; border:1px dashed #94a3b8; padding:10px 12px; border-radius:8px;">
+        <div style="font-size:0.8rem; color:#334155;">
+          <strong>Have a QR Pass or Exam Link?</strong><br>
+          Scan with phone camera or upload QR image
+        </div>
+        <label for="qrFileInput" class="btn btn-outline" style="padding:7px 11px; font-size:0.8rem; cursor:pointer; margin:0;">
+          Scan / Upload QR
+        </label>
+        <input type="file" id="qrFileInput" accept="image/*" style="display:none;" onchange="handleQrImageUpload(event)" />
+      </div>
+
+      <div class="form-group">
+        <label for="stuName">Student Full Name *</label>
+        <input type="text" id="stuName" placeholder="e.g., Aarav Mohanty" autocomplete="off" />
+      </div>
+
+      <div class="form-group">
+        <label for="stuMobile">Student Mobile Number (10 Digits) *</label>
+        <input type="tel" id="stuMobile" maxlength="10" placeholder="e.g., 9876543210" autocomplete="off" />
+      </div>
+
+      <div class="rules-box">
+        <strong>Strict Examination Proctoring Rules:</strong>
+        <ul>
+          <li>Duration: <span id="ruleDuration">30</span> Minutes (30 MCQs • 1 Mark each).</li>
+          <li><strong>Zero-Tolerance Screen Lock:</strong> Switching tabs, opening Google/AI tools, minimizing, or exiting Full-Screen (<strong id="ruleViol">1 violation limit</strong>) will immediately lock and auto-submit your exam.</li>
+          <li>Copy, paste, right-click, and developer shortcuts are disabled.</li>
+        </ul>
+      </div>
+
+      <button type="button" id="startBtn" class="btn btn-primary" onclick="startExam()">
+        Enter Full-Screen &amp; Start Exam
+      </button>
+    </div>
+  </section>
+
+  <section id="viewExam" class="view">
+    <div class="exam-topbar">
+      <div class="student-meta">
+        Candidate: <strong id="dispName">-</strong> &nbsp;|&nbsp; Mobile: <strong id="dispMobile">-</strong>
+      </div>
+      <div class="status-pills">
+        <div class="pill pill-strike" id="dispViolations">Screen Violations: 0 / 1</div>
+        <div class="pill pill-timer" id="dispTimer">30:00</div>
+      </div>
+    </div>
+
+    <div class="exam-grid">
+      <div class="question-pane">
+        <div>
+          <div class="q-header">
+            <span class="q-num" id="qCounter">Question 1 of 30</span>
+            <span style="font-size:0.82rem; color:var(--muted);">+1 Mark | No Negative Marking</span>
+          </div>
+          <div class="q-body">
+            <div class="q-en" id="qTextEn"></div>
+            <div class="q-od" id="qTextOd"></div>
+          </div>
+          <div class="options-list" id="optionsContainer"></div>
+        </div>
+
+        <div class="q-footer">
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-outline" onclick="prevQuestion()">&larr; Previous</button>
+            <button type="button" class="btn btn-outline" onclick="clearResponse()">Clear</button>
+            <button type="button" class="btn btn-accent" onclick="toggleMarkReview()">Mark for Review</button>
+          </div>
+          <button type="button" class="btn btn-primary" style="width:auto;" onclick="nextQuestion()">Save &amp; Next &rarr;</button>
+        </div>
+      </div>
+
+      <div class="palette-pane">
+        <div>
+          <div class="palette-title">Question Navigator (1–30)</div>
+          <div class="palette-grid" id="paletteGrid"></div>
+          <div class="legend">
+            <span><i class="dot" style="background:var(--success);"></i> Answered</span>
+            <span><i class="dot" style="background:var(--warning);"></i> Marked</span>
+            <span><i class="dot" style="background:#fff; border:1px solid #cbd5e1;"></i> Unvisited</span>
+            <span><i class="dot" style="outline:2px solid var(--navy);"></i> Current</span>
+          </div>
+        </div>
+        <button type="button" class="btn btn-success" style="width:100%;" onclick="confirmSubmit()">
+          Final Submit Exam
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section id="viewResult" class="view">
+    <div class="result-wrap" id="resultCard" style="max-width:560px; text-align:center; padding:32px 24px;">
+      <div id="violationAlert" class="violation-banner" style="display:none; text-align:left;"></div>
+      <div style="width:56px; height:56px; border-radius:50%; background:#dcfce7; color:#15803d; display:flex; align-items:center; justify-content:center; font-size:1.8rem; font-weight:800; margin:0 auto 14px;">&#10003;</div>
+      <h2 style="color:var(--navy); font-size:1.4rem;">Examination Submitted Successfully</h2>
+      <p style="color:var(--muted); font-size:0.92rem; margin-top:6px;" id="resMeta"></p>
+
+      <div class="score-grid" style="grid-template-columns: 1fr 1fr; margin:20px 0;">
+        <div class="score-box"><div class="val" id="resAttempted">0 / 30</div><div class="lbl">Questions Attempted</div></div>
+        <div class="score-box"><div class="val" id="resReason" style="font-size:1.1rem;">Manual</div><div class="lbl">Submission Status</div></div>
+      </div>
+
+      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:14px; font-size:0.88rem; color:#334155; line-height:1.5;">
+        Your responses have been securely recorded.<br>
+        <strong>Marks and answer keys are restricted</strong> and will be published officially by the Examiner.
+      </div>
+    </div>
+  </section>
+
+<script>
+const SETTINGS_KEY = 'rsbvp2026_settings';
+const RESULTS_KEY = 'rsbvp2026_results';
+
+function getSettings() {
+  const defaults = {
+    durationMinutes: 30,
+    maxViolations: 1,
+    startMode: 'immediate',
+    examStartTime: '',
+    lateGraceMinutes: 0
+  };
+  try {
+    const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY));
+    return saved ? { ...defaults, ...saved } : defaults;
+  } catch (e) {
+    return defaults;
+  }
+}
+
+const QUESTIONS = [
+  {
+    id: 1,
+    en: "Consider the following statements regarding the deployment of Edge AI in precision healthcare diagnostics in rural India:\n1. Edge AI performs inference locally on low-power hardware without requiring continuous high-bandwidth cloud connectivity.\n2. Federated learning allows Edge AI diagnostic models to improve across multiple primary health centres without centralising raw patient data.\n3. Quantisation and pruning increase the floating-point parameter count of neural networks to boost diagnostic accuracy.\nWhich of the statements given above are correct?",
+    od: "ଗ୍ରାମୀଣ ଭାରତରେ ସଠିକ୍ ସ୍ୱାସ୍ଥ୍ୟ ନିଦାନ କ୍ଷେତ୍ରରେ ଏଜ୍ ଏଆଇ (Edge AI) ର ବ୍ୟବହାର ସମ୍ପର୍କରେ ନିମ୍ନଲିଖିତ ଉକ୍ତିଗୁଡ଼ିକୁ ବିଚାର କରନ୍ତୁ:\n1. ଏଜ୍ ଏଆଇ ନିରନ୍ତର ଉଚ୍ଚ-ବ୍ୟାଣ୍ଡୱିଡଥ୍ କ୍ଲାଉଡ୍ ସଂଯୋଗ ବିନା କମ୍-ଶକ୍ତି ବିଶିଷ୍ଟ ହାର୍ଡୱେୟାରରେ ସ୍ଥାନୀୟ ଭାବରେ ଅନୁମାନ (inference) କାର୍ଯ୍ୟ କରିଥାଏ।\n2. ଫେଡେରେଟେଡ୍ ଲର୍ଣ୍ଣିଂ ରୋଗୀଙ୍କ ମୂଳ ତଥ୍ୟକୁ କେନ୍ଦ୍ରୀଭୂତ ନକରି ଏକାଧିକ ପ୍ରାଥମିକ ସ୍ୱାସ୍ଥ୍ୟ କେନ୍ଦ୍ରରେ ଏଜ୍ ଏଆଇ ମଡେଲଗୁଡ଼ିକୁ ଉନ୍ନତ କରିବାକୁ ଅନୁମତି ଦିଏ।\n3. କ୍ୱାଣ୍ଟାଇଜେସନ୍ ଏବଂ ପ୍ରୁନିଂ ନ୍ୟୁରାଲ୍ ନେଟୱାର୍କର ଫ୍ଲୋଟିଂ-ପଏଣ୍ଟ ପାରାମିଟର ସଂଖ୍ୟା ବୃଦ୍ଧି କରିଥାଏ।\nଉପରୋକ୍ତ ଉକ୍ତିଗୁଡ଼ିକ ମଧ୍ୟରୁ କେଉଁଗୁଡ଼ିକ ସଠିକ୍?",
+    options: ["1 and 2 only / କେବଳ 1 ଏବଂ 2", "2 and 3 only / କେବଳ 2 ଏବଂ 3", "1 and 3 only / କେବଳ 1 ଏବଂ 3", "1, 2, and 3 / 1, 2 ଏବଂ 3"],
+    answer: 0,
+    exp: "Edge AI runs locally without cloud bandwidth (1) and federated learning preserves patient privacy across nodes (2). Quantisation/pruning compress models rather than increasing parameters (3)."
+  },
+  {
+    id: 2,
+    en: "Assertion (A): Large Language Models (LLMs) deployed for multilingual agricultural advisory services in India frequently suffer from 'hallucination' when queried about hyper-local crop diseases.\nReason (R): Standard autoregressive transformers predict the next token based on statistical probability distributions from pre-training corpora rather than querying a verified, grounded knowledge base.\nSelect the correct option:",
+    od: "ଅଭିକଥନ (A): ଭାରତରେ ବହୁଭାଷୀ କୃଷି ପରାମର୍ଶ ସେବା ପାଇଁ ନିୟୋଜିତ ଲାର୍ଜ ଲାଙ୍ଗୁଏଜ୍ ମଡେଲ୍ (LLMs) ଅତି-ସ୍ଥାନୀୟ ଫସଲ ରୋଗ ବିଷୟରେ ପଚରାଗଲେ ପ୍ରାୟତଃ 'ଭ୍ରମ' (hallucination) ର ଶିକାର ହୁଅନ୍ତି।\nକାରଣ (R): ମାନକ ଅଟୋରିଗ୍ରେସିଭ୍ ଟ୍ରାନ୍ସଫର୍ମରଗୁଡ଼ିକ ଏକ ପ୍ରମାଣିତ ଜ୍ଞାନକୋଷରୁ ତଥ୍ୟ ନେବା ପରିବର୍ତ୍ତେ ପୂର୍ବ-ପ୍ରଶିକ୍ଷଣ ତଥ୍ୟର ପରିସଂଖ୍ୟାନିକ ସମ୍ଭାବ୍ୟତା ବିତରଣ ଆଧାରରେ ପରବର୍ତ୍ତୀ ଶବ୍ଦ (token) ର ପୂର୍ବାନୁମାନ କରନ୍ତି।\nସଠିକ୍ ବିକଳ୍ପ ଚୟନ କରନ୍ତୁ:",
+    options: [
+      "Both A and R are true, and R is the correct explanation of A. / A ଏବଂ R ଉଭୟ ସତ୍ୟ, ଏବଂ R ହେଉଛି A ର ସଠିକ୍ ବ୍ୟାଖ୍ୟା।",
+      "Both A and R are true, but R is not the correct explanation of A. / A ଏବଂ R ଉଭୟ ସତ୍ୟ, କିନ୍ତୁ R ହେଉଛି A ର ସଠିକ୍ ବ୍ୟାଖ୍ୟା ନୁହେଁ।",
+      "A is true, but R is false. / A ସତ୍ୟ, କିନ୍ତୁ R ମିଥ୍ୟା।",
+      "A is false, but R is true. / A ମିଥ୍ୟା, କିନ୍ତୁ R ସତ୍ୟ।"
+    ],
+    answer: 0,
+    exp: "Autoregressive transformers generate statistically plausible text sequences rather than querying verified local records, directly explaining hallucinations."
+  },
+  {
+    id: 3,
+    en: "In an AI-driven assistive vision system designed for visually impaired pedestrians, a Convolutional Neural Network (CNN) exhibits a high False Negative rate for low-contrast obstacles during dusk, even though its overall accuracy on the training dataset is 96%. Which intervention directly addresses this failure mode?",
+    od: "ଦୃଷ୍ଟିବାଧିତ ପଥଚାରୀଙ୍କ ପାଇଁ ଡିଜାଇନ୍ ହୋଇଥିବା ଏକ ଏଆଇ-ଆଧାରିତ ସହାୟକ ଦୃଷ୍ଟି ପ୍ରଣାଳୀରେ, ଏକ CNN ସନ୍ଧ୍ୟା ସମୟରେ କମ୍-କଣ୍ଟ୍ରାଷ୍ଟ ବାଧାଗୁଡ଼ିକ ପାଇଁ ଉଚ୍ଚ 'ଫଲ୍ସ ନେଗେଟିଭ୍' ହାର ପ୍ରଦର୍ଶନ କରେ, ଯଦିଓ ପ୍ରଶିକ୍ଷଣ ଡାଟାସେଟରେ ସାମଗ୍ରିକ ସଠିକତା 96% ଅଟେ। କେଉଁ ପଦକ୍ଷେପ ଏହି ତ୍ରୁଟିକୁ ଦୂର କରିଥାଏ?",
+    options: [
+      "Applying class-weighted focal loss and augmenting training data with low-illumination, low-contrast synthetic frames / କ୍ଲାସ୍-ୱେଟେଡ୍ ଫୋକାଲ୍ ଲସ୍ ପ୍ରୟୋଗ କରିବା ଏବଂ କମ୍-ଆଲୋକ ସିନ୍ଥେଟିକ୍ ଫ୍ରେମ୍ ସହିତ ପ୍ରଶିକ୍ଷଣ ତଥ୍ୟ ବୃଦ୍ଧି କରିବା",
+      "Increasing the batch size during stochastic gradient descent without altering the dataset / ଡାଟାସେଟ୍ ପରିବର୍ତ୍ତନ ନକରି ବ୍ୟାଚ୍ ଆକାର ବୃଦ୍ଧି କରିବା",
+      "Replacing non-linear activation functions (ReLU) with linear identity functions across hidden layers / ReLU କୁ ରୈଖିକ ଫଙ୍କସନ୍ ଦ୍ୱାରା ବଦଳାଇବା",
+      "Raising the classification confidence threshold from 0.50 to 0.95 during real-time inference / ବିଶ୍ୱାସ ସୀମା କୁ 0.50 ରୁ 0.95 କୁ ବୃଦ୍ଧି କରିବା"
+    ],
+    answer: 0,
+    exp: "Low-light augmentation and focal loss penalise missed hard examples and reduce False Negatives."
+  },
+  {
+    id: 4,
+    en: "Under India's National Strategy for Artificial Intelligence (#AIforAll), which technique is primarily used to enable AI-based voice assistants to understand regional dialects that lack massive transcribed text datasets?",
+    od: "ଭାରତର ଜାତୀୟ କୃତ୍ରିମ ବୁଦ୍ଧିମତ୍ତା ରଣନୀତି (#AIforAll) ଅନ୍ତର୍ଗତ, ଯେଉଁ ଆଞ୍ଚଳିକ ଉପଭାଷାଗୁଡ଼ିକର ବିଶାଳ ଲିଖିତ ତଥ୍ୟ ଉପଲବ୍ଧ ନାହିଁ ସେଗୁଡ଼ିକୁ ବୁଝିବା ପାଇଁ ଏଆଇ-ଆଧାରିତ ଭଏସ୍ ଆସିଷ୍ଟାଣ୍ଟଗୁଡ଼ିକୁ ସକ୍ଷମ କରିବାକୁ ମୁଖ୍ୟତଃ କେଉଁ କୌଶଳ ବ୍ୟବହାର କରାଯାଏ?",
+    options: [
+      "Transfer learning and self-supervised pre-training on multilingual acoustic representations / ବହୁଭାଷୀ ଧ୍ୱନି ପ୍ରତିନିଧିତ୍ୱ ଉପରେ ଟ୍ରାନ୍ସଫର ଲର୍ଣ୍ଣିଂ ଏବଂ ସ୍ୱ-ପର୍ଯ୍ୟବେକ୍ଷିତ ପୂର୍ବ-ପ୍ରଶିକ୍ଷଣ",
+      "Hard-coded rule-based grammar parsers written manually for each district / ପ୍ରତ୍ୟେକ ଜିଲ୍ଲା ପାଇଁ ହାତରେ ଲେଖାଯାଇଥିବା ନିୟମ-ଆଧାରିତ ବ୍ୟାକରଣ ପାର୍ସର",
+      "Uncompressed high-resolution image segmentation / ଅସଂକୁଚିତ ଉଚ୍ଚ-ରିଜୋଲ୍ୟୁସନ୍ ଚିତ୍ର ବିଭାଜନ",
+      "Blockchain-based distributed ledger consensus / ବ୍ଲକଚେନ୍-ଆଧାରିତ ବିତରିତ ଲେଜର ସହମତି"
+    ],
+    answer: 0,
+    exp: "Self-supervised multilingual acoustic pre-training transfers shared phonetic features to low-resource dialects."
+  },
+  {
+    id: 5,
+    en: "Which branch of Artificial Intelligence enables computers to interpret and extract meaningful information from digital images, medical X-rays, and satellite imagery?",
+    od: "କୃତ୍ରିମ ବୁଦ୍ଧିମତ୍ତା (AI) ର କେଉଁ ଶାଖା କମ୍ପ୍ୟୁଟରକୁ ଡିଜିଟାଲ୍ ଚିତ୍ର, ଚିକିତ୍ସା ଏକ୍ସ-ରେ ଏବଂ ଉପଗ୍ରହ ଚିତ୍ରଗୁଡ଼ିକର ବ୍ୟାଖ୍ୟା କରିବାକୁ ସକ୍ଷମ କରିଥାଏ?",
+    options: [
+      "Computer Vision / କମ୍ପ୍ୟୁଟର ଭିଜନ୍ (Computer Vision)",
+      "Natural Language Processing / ପ୍ରାକୃତିକ ଭାଷା ପ୍ରକ୍ରିୟାକରଣ (NLP)",
+      "Robotic Process Automation / ରୋବୋଟିକ୍ ପ୍ରୋସେସ୍ ଅଟୋମେସନ୍",
+      "Expert Rule Systems / ବିଶେଷଜ୍ଞ ନିୟମ ପ୍ରଣାଳୀ"
+    ],
+    answer: 0,
+    exp: "Computer Vision extracts and interprets visual information from images, X-rays, and satellite data."
+  },
+  {
+    id: 6,
+    en: "Consider the following statements comparing Proton Exchange Membrane (PEM) electrolysers and Alkaline Water Electrolysers (AWE) for Green Hydrogen production:\n1. PEM electrolysers operate at higher current densities and exhibit faster dynamic response to intermittent solar and wind power fluctuations than conventional AWEs.\n2. PEM electrolysers rely on platinum-group metal (PGM) catalysts such as iridium and platinum, creating supply-chain cost challenges.\n3. Both PEM and AWE systems emit carbon dioxide at the anode when powered by grid electricity.\nWhich of the statements given above are correct?",
+    od: "ସବୁଜ ହାଇଡ୍ରୋଜେନ୍ ଉତ୍ପାଦନ ପାଇଁ PEM ଇଲେକ୍ଟ୍ରୋଲାଇଜର୍ ଏବଂ AWE ର ତୁଳନା କରୁଥିବା ନିମ୍ନଲିଖିତ ଉକ୍ତିଗୁଡ଼ିକୁ ବିଚାର କରନ୍ତୁ:\n1. PEM ଇଲେକ୍ଟ୍ରୋଲାଇଜର୍ ଉଚ୍ଚ ବିଦ୍ୟୁତ୍ ସ୍ରୋତ ଘନତ୍ୱରେ କାର୍ଯ୍ୟ କରେ ଏବଂ ଅନିୟମିତ ସୌର ଓ ପବନ ଶକ୍ତି ପ୍ରତି ଦ୍ରୁତ ପ୍ରତିକ୍ରିୟା ଦେଖାଏ।\n2. PEM ଇଲେକ୍ଟ୍ରୋଲାଇଜର୍ ଇରିଡିୟମ୍ ଏବଂ ପ୍ଲାଟିନମ୍ ଭଳି PGM ଉତ୍ପ୍ରେରକ ଉପରେ ନିର୍ଭର କରେ।\n3. ଗ୍ରିଡ୍ ବିଦ୍ୟୁତ୍ ଦ୍ୱାରା ପରିଚାଳିତ ହେଲେ ଉଭୟ ପ୍ରଣାଳୀ ଆନୋଡରେ କାର୍ବନ ଡାଇଅକ୍ସାଇଡ୍ ନିର୍ଗତ କରନ୍ତି।\nଉପରୋକ୍ତ ଉକ୍ତିଗୁଡ଼ିକ ମଧ୍ୟରୁ କେଉଁଗୁଡ଼ିକ ସଠିକ୍?",
+    options: ["1 and 2 only / କେବଳ 1 ଏବଂ 2", "2 and 3 only / କେବଳ 2 ଏବଂ 3", "1 and 3 only / କେବଳ 1 ଏବଂ 3", "1, 2, and 3 / 1, 2 ଏବଂ 3"],
+    answer: 0,
+    exp: "Water electrolysis evolves oxygen (O2) at the anode, not CO2 (statement 3 is incorrect)."
+  },
+  {
+    id: 7,
+    en: "In a perovskite-silicon tandem solar cell, why is a wide-bandgap (~1.68 eV) perovskite top cell stacked over a narrow-bandgap (~1.12 eV) crystalline silicon bottom cell?",
+    od: "ଏକ ପେରୋଭସ୍କାଇଟ୍-ସିଲିକନ୍ ଟାଣ୍ଡେମ୍ ସୌର ସେଲରେ, ସଂକୀର୍ଣ୍ଣ-ବ୍ୟାଣ୍ଡଗ୍ୟାପ୍ (~1.12 eV) ସିଲିକନ୍ ତଳ ସେଲ୍ ଉପରେ କାହିଁକି ଏକ ପ୍ରଶସ୍ତ-ବ୍ୟାଣ୍ଡଗ୍ୟାପ୍ (~1.68 eV) ପେରୋଭସ୍କାଇଟ୍ ଉପର ସେଲ୍ ରଖାଯାଏ?",
+    options: [
+      "To minimise thermalisation losses by absorbing high-energy blue photons in the top cell while transmitting low-energy infrared photons to the bottom cell / ଉପର ସେଲରେ ଉଚ୍ଚ-ଶକ୍ତି ନୀଳ ଫୋଟନ୍ ଅବଶୋଷଣ କରି ତାପଜ କ୍ଷତି କମ୍ କରିବା ପାଇଁ ଏବଂ ଇନଫ୍ରାରେଡ୍ ଫୋଟନକୁ ତଳ ସେଲକୁ ପଠାଇବା ପାଇଁ",
+      "To eliminate the need for anti-reflective coatings and metallic busbars on the module surface / ଆଣ୍ଟି-ରିଫ୍ଲେକ୍ଟିଭ୍ ଆବରଣର ଆବଶ୍ୟକତା ଦୂର କରିବା ପାଇଁ",
+      "To convert direct current (DC) directly into alternating current (AC) within the p-n junction / DC କୁ ସିଧାସଳଖ AC ରେ ପରିଣତ କରିବା ପାଇଁ",
+      "To ensure the silicon layer operates exclusively via thermionic emission rather than the photovoltaic effect / କେବଳ ଥର୍ମିଓନିକ୍ ନିର୍ଗମନ ମାଧ୍ୟମରେ କାର୍ଯ୍ୟ କରିବା ପାଇଁ"
+    ],
+    answer: 0,
+    exp: "Wide-bandgap top cells harvest high-energy photons with lower thermalisation loss while letting infrared photons pass to silicon."
+  },
+  {
+    id: 8,
+    en: "Match the following carbon capture and environmental conservation technologies with their underlying scientific mechanisms:\n1. Biochar sequestration — (p) Mineralisation of dissolved CO2 into stable carbonate rocks in basalt formations\n2. Direct Air Capture (DAC) — (q) Pyrolysis of agricultural biomass in an oxygen-limited environment to lock recalcitrant carbon\n3. In-situ Carbon Mineralisation — (r) Chemical scrubbing using solid amine sorbents or alkaline hydroxide solutions from ambient air\n4. Phytoremediation — (s) Hyperaccumulation and rhizofiltration of heavy metals from contaminated soils by vascular plants\nSelect the correct match:",
+    od: "ନିମ୍ନଲିଖିତ କାର୍ବନ ସଂଗ୍ରହ ଏବଂ ପରିବେଶ ସଂରକ୍ଷଣ ପ୍ରଯୁକ୍ତିବିଦ୍ୟାଗୁଡ଼ିକୁ ସେମାନଙ୍କର ବୈଜ୍ଞାନିକ ପ୍ରକ୍ରିୟା ସହିତ ମେଳାନ୍ତୁ:\n1. ବାୟୋଚାର ପୃଥକୀକରଣ — (p) ବାସାଲ୍ଟ ଶିଳାରେ CO2 ର ସ୍ଥିର କାର୍ବୋନେଟ୍ ପଥରରେ ଖଣିଜକରଣ\n2. ପ୍ରତ୍ୟକ୍ଷ ବାୟୁ ସଂଗ୍ରହ (DAC) — (q) ଅମ୍ଳଜାନ-ସୀମିତ ପରିବେଶରେ କୃଷି ବାୟୋମାସର ପାଇରୋଲିସିସ୍\n3. ଇନ୍-ସିଟୁ କାର୍ବନ ଖଣିଜକରଣ — (r) କଠିନ ଆମାଇନ୍ ସୋରବେଣ୍ଟ କିମ୍ବା କ୍ଷାରୀୟ ଦ୍ରବଣ ବ୍ୟବହାର କରି ରାସାୟନିକ ଶୋଧନ\n4. ଫାଇଟୋରେମେଡିଏସନ୍ — (s) ଉଦ୍ଭିଦ ଦ୍ୱାରା ଦୂଷିତ ମୃତ୍ତିକାରୁ ଭାରୀ ଧାତୁଗୁଡ଼ିକର ଅତି-ସଞ୍ଚୟ\nସଠିକ୍ ମେଳ ଚୟନ କରନ୍ତୁ:",
+    options: ["1-(q), 2-(r), 3-(p), 4-(s)", "1-(r), 2-(q), 3-(s), 4-(p)", "1-(q), 2-(p), 3-(r), 4-(s)", "1-(s), 2-(r), 3-(p), 4-(q)"],
+    answer: 0,
+    exp: "Biochar = pyrolysis (1-q); DAC = chemical scrubbing (2-r); Mineralisation = basalt carbonates (3-p); Phytoremediation = plant heavy-metal uptake (4-s)."
+  },
+  {
+    id: 9,
+    en: "Why are Lithium Iron Phosphate (LFP) batteries increasingly preferred over Nickel Manganese Cobalt (NMC) batteries for stationary grid-scale renewable energy storage in tropical climates?",
+    od: "ଗ୍ରୀଷ୍ମମଣ୍ଡଳୀୟ ଜଳବାୟୁରେ ସ୍ଥିର ଗ୍ରିଡ୍-ସ୍ତରୀୟ ନବୀକରଣଯୋଗ୍ୟ ଶକ୍ତି ସଂରକ୍ଷଣ ପାଇଁ NMC ବ୍ୟାଟେରୀ ତୁଳନାରେ ଲିଥିୟମ୍ ଆଇରନ୍ ଫସଫେଟ୍ (LFP) ବ୍ୟାଟେରୀକୁ କାହିଁକି ଅଧିକ ପସନ୍ଦ କରାଯାଉଛି?",
+    options: [
+      "LFP cathodes offer superior thermal stability, longer cycle life, and freedom from cobalt supply bottlenecks / LFP କ୍ୟାଥୋଡ୍ ଉତ୍କୃଷ୍ଟ ତାପଜ ସ୍ଥିରତା, ଦୀର୍ଘ ଚକ୍ର ଜୀବନ ଏବଂ କୋବାଲ୍ଟ ପ୍ରତିବନ୍ଧକରୁ ମୁକ୍ତି ପ୍ରଦାନ କରେ",
+      "LFP batteries possess twice the gravimetric energy density of NMC batteries / LFP ବ୍ୟାଟେରୀରେ ଦୁଇଗୁଣ ଓଜନଗତ ଶକ୍ତି ଘନତ୍ୱ ଥାଏ",
+      "LFP batteries operate without an electrolyte separator / LFP ବ୍ୟାଟେରୀ ବିନା ଇଲେକ୍ଟ୍ରୋଲାଇଟ୍ ସେପାରେଟରରେ କାର୍ଯ୍ୟ କରେ",
+      "LFP batteries generate electricity through nuclear beta decay / LFP ବ୍ୟାଟେରୀ ଆଣବିକ ବିଟା କ୍ଷୟ ମାଧ୍ୟମରେ ବିଦ୍ୟୁତ୍ ଉତ୍ପାଦନ କରେ"
+    ],
+    answer: 0,
+    exp: "Strong P-O bonds in LFP cathodes provide superior thermal stability in high ambient temperatures and long cycle life."
+  },
+  {
+    id: 10,
+    en: "Which gas constitutes the largest combustible component of purified Bio-CNG (Compressed Biogas) produced from anaerobic digestion of organic waste?",
+    od: "ଜୈବିକ ଆବର୍ଜନାର ଅବାୟବୀୟ ପାଚନରୁ ଉତ୍ପାଦିତ ବିଶୋଧିତ ବାୟୋ-ସିଏନଜି (Bio-CNG) ର ସର୍ବବୃହତ ଦହନଶୀଳ ଉପାଦାନ କେଉଁ ଗ୍ୟାସ୍ ଅଟେ?",
+    options: [
+      "Methane (CH4) / ମିଥେନ୍ (CH4)",
+      "Nitrous Oxide (N2O) / ନାଇଟ୍ରସ୍ ଅକ୍ସାଇଡ୍ (N2O)",
+      "Sulphur Dioxide (SO2) / ସଲଫର୍ ଡାଇଅକ୍ସାଇଡ୍ (SO2)",
+      "Carbon Monoxide (CO) / କାର୍ବନ ମନୋକ୍ସାଇଡ୍ (CO)"
+    ],
+    answer: 0,
+    exp: "Purified Bio-CNG consists of over 90% Methane (CH4)."
+  },
+  {
+    id: 11,
+    en: "In a deterministic SIR (Susceptible–Infectious–Recovered) compartmental epidemiological model with total constant population N, transmission rate beta, and recovery rate gamma, an epidemic outbreak can grow exponentially at time t = 0 if and only if:",
+    od: "ମୋଟ ସ୍ଥିର ଜନସଂଖ୍ୟା N, ସଂକ୍ରମଣ ହାର β, ଏବଂ ଆରୋଗ୍ୟ ହାର γ ବିଶିଷ୍ଟ ଏକ ନିୟତାତ୍ମକ SIR ମହାମାରୀ ମଡେଲରେ, ସମୟ t = 0 ରେ ମହାମାରୀ ପ୍ରକୋପ ଦ୍ରୁତ ଗତିରେ କେବଳ ସେତେବେଳେ ବୃଦ୍ଧି ପାଇପାରିବ ଯେତେବେଳେ:",
+    options: [
+      "The basic reproduction number R0 = beta / gamma > 1 and S(0)/N > gamma / beta / ମୌଳିକ ପ୍ରଜନନ ସଂଖ୍ୟା R0 = β / γ > 1 ଏବଂ S(0)/N > γ / β ହୋଇଥିବ",
+      "The basic reproduction number R0 = gamma / beta < 1 and I(0) = 0 / R0 = γ / β < 1 ଏବଂ I(0) = 0 ହୋଇଥିବ",
+      "The recovery rate gamma exceeds the transmission rate beta regardless of S(0) / ଆରୋଗ୍ୟ ହାର γ ସଂକ୍ରମଣ ହାର β ଠାରୁ ଅଧିକ ହୋଇଥିବ",
+      "The derivative dS/dt > 0 throughout the outbreak / ସମଗ୍ର ପ୍ରକୋପ ସମୟରେ dS/dt > 0 ହୋଇଥିବ"
+    ],
+    answer: 0,
+    exp: "Since dI/dt = (beta*S/N - gamma)*I, exponential growth requires R0 = beta/gamma > 1 and S(0)/N > gamma/beta."
+  },
+  {
+    id: 12,
+    en: "A computational scientist models heat diffusion across a 2D metallic plate using an explicit Finite Difference Method (FDM) on a uniform spatial grid with spacing dx = dy = h and time step dt. If the time step dt is chosen larger than the Courant–Friedrichs–Lewy (CFL) / Von Neumann stability threshold (dt > h^2 / (4 * alpha)), what occurs during simulation?",
+    od: "ଜଣେ ବୈଜ୍ଞାନିକ ସମାନ ଗ୍ରିଡ୍ ବ୍ୟବଧାନ dx = dy = h ଏବଂ ସମୟ ସୋପାନ dt ସହିତ ସ୍ପଷ୍ଟ ସୀମିତ ପାର୍ଥକ୍ୟ ପଦ୍ଧତି (Explicit FDM) ବ୍ୟବହାର କରି 2D ଧାତବ ପ୍ଲେଟରେ ତାପ ବିସରଣର ମଡେଲ୍ ପ୍ରସ୍ତୁତ କରନ୍ତି। ଯଦି dt > h² / (4α) ଚୟନ କରାଯାଏ, ତେବେ ସିମୁଲେସନ୍ ସମୟରେ କ’ଣ ଘଟେ?",
+    options: [
+      "Numerical rounding errors amplify exponentially at each iteration, producing non-physical oscillations that blow up to infinity / ପ୍ରତ୍ୟେକ ପୁନରାବୃତ୍ତିରେ ସଂଖ୍ୟାତ୍ମକ ତ୍ରୁଟିଗୁଡ଼ିକ ଘାତୀୟ ଭାବରେ ବୃଦ୍ଧି ପାଏ, ଯାହା ଅଭୌତିକ ଦୋଳନ ସୃଷ୍ଟି କରି ଅସୀମ ପର୍ଯ୍ୟନ୍ତ ବଢ଼ିଯାଏ",
+      "The simulation converges twice as fast to the exact analytical steady-state temperature / ସିମୁଲେସନ୍ ଦୁଇଗୁଣ ଦ୍ରୁତ ଗତିରେ ଅଭିସରିତ ହୁଏ",
+      "Thermal diffusivity alpha automatically scales down to preserve conservation of energy / ତାପଜ ବିସରଣଶୀଳତା α ସ୍ୱୟଂଚାଳିତ ଭାବରେ କମିଯାଏ",
+      "The explicit scheme transforms into an unconditionally stable implicit Crank–Nicolson scheme / ସ୍ପଷ୍ଟ ଯୋଜନା ସ୍ୱୟଂଚାଳିତ ଭାବରେ କ୍ରାଙ୍କ-ନିକୋଲସନ୍ ଯୋଜନାରେ ପରିଣତ ହୁଏ"
+    ],
+    answer: 0,
+    exp: "Violating the Von Neumann stability bound in an explicit scheme causes exponential error amplification (numerical blow-up)."
+  },
+  {
+    id: 13,
+    en: "Consider a municipal solid-waste collection routing problem across 60 wards with capacity-constrained electric trucks and time-window restrictions. Why do computational planners employ metaheuristic algorithms (such as Ant Colony Optimisation or Genetic Algorithms) rather than exact brute-force enumeration?",
+    od: "କ୍ଷମତା-ସୀମିତ ଇଲେକ୍ଟ୍ରିକ୍ ଟ୍ରକ୍ ଏବଂ ସମୟ-ସୀମା ସହିତ 60ଟି ୱାର୍ଡରେ ପୌର ଆବର୍ଜନା ସଂଗ୍ରହ ରୁଟିଂ ସମସ୍ୟାରେ ସଠିକ୍ ବ୍ରୁଟ୍-ଫୋର୍ସ ଗଣନା ପରିବର୍ତ୍ତେ ମେଟାହ୍ୟୁରିଷ୍ଟିକ୍ ଆଲଗୋରିଦମ୍ କାହିଁକି ବ୍ୟବହାର କରାଯାଏ?",
+    options: [
+      "The Capacitated Vehicle Routing Problem with Time Windows (CVRPTW) is NP-hard, causing exact search space complexity to grow factorially/exponentially with node count / CVRPTW NP-ହାର୍ଡ ଅଟେ, ଯାହା ଫଳରେ ସଠିକ୍ ସନ୍ଧାନ କ୍ଷେତ୍ରର ଜଟିଳତା କ୍ରମଗୁଣିତ/ଘାତୀୟ ଭାବରେ ବୃଦ୍ଧି ପାଏ",
+      "Exact algorithms cannot represent graph edges with floating-point distances / ସଠିକ୍ ଆଲଗୋରିଦମ୍ ଫ୍ଲୋଟିଂ-ପଏଣ୍ଟ ଦୂରତାକୁ ପ୍ରତିନିଧିତ୍ୱ କରିପାରନ୍ତି ନାହିଁ",
+      "Metaheuristics mathematically guarantee finding the unique global optimum in O(1) constant time / ମେଟାହ୍ୟୁରିଷ୍ଟିକ୍ସ O(1) ସମୟରେ ସର୍ବୋତ୍ତମ ସମାଧାନ ଖୋଜିବାର ଗ୍ୟାରେଣ୍ଟି ଦିଅନ୍ତି",
+      "Euclidean distance metrics violate the triangle inequality on road networks / ସଡ଼କ ନେଟୱାର୍କରେ ୟୁକ୍ଲିଡିଆନ୍ ଦୂରତା ତ୍ରିଭୁଜ ଅସମତାକୁ ଉଲ୍ଲଂଘନ କରେ"
+    ],
+    answer: 0,
+    exp: "CVRPTW is NP-hard; evaluating 60! permutations is computationally intractable."
+  },
+  {
+    id: 14,
+    en: "In computational thinking, breaking down a complex regional flood-forecasting problem into independent modules—such as rainfall runoff estimation, river channel routing, and elevation mapping—is known as:",
+    od: "କମ୍ପ୍ୟୁଟେସନାଲ୍ ଚିନ୍ତାଧାରାରେ, ଏକ ଜଟିଳ ଆଞ୍ଚଳିକ ବନ୍ୟା-ପୂର୍ବାନୁମାନ ସମସ୍ୟାକୁ ସ୍ୱତନ୍ତ୍ର ମଡ୍ୟୁଲ୍—ଯେପରିକି ବର୍ଷା ଜଳ ପ୍ରବାହ ଆକଳନ, ନଦୀ ଚ୍ୟାନେଲ୍ ରୁଟିଂ ଏବଂ ଉଚ୍ଚତା ମାନଚିତ୍ରଣ—ରେ ବିଭକ୍ତ କରିବାକୁ କ’ଣ କୁହାଯାଏ?",
+    options: [
+      "Decomposition / ବିଘଟନ (Decomposition)",
+      "Overfitting / ଓଭରଫିଟିଂ",
+      "Encryption / ଏନକ୍ରିପସନ୍",
+      "Memoisation / ମେମୋଇଜେସନ୍"
+    ],
+    answer: 0,
+    exp: "Breaking a complex problem into smaller, manageable sub-problems is Decomposition."
+  },
+  {
+    id: 15,
+    en: "Consider the following statements regarding Antimicrobial Resistance (AMR) and the 'One Health' framework:\n1. Horizontal gene transfer via plasmids allows commensal gut bacteria to transfer beta-lactamase resistance genes to pathogenic strains.\n2. Sub-therapeutic use of antibiotics as growth promoters in poultry and livestock accelerates selection pressure for multidrug-resistant organisms.\n3. Carbapenem-resistant Enterobacteriaceae (CRE) are easily neutralised by standard first-generation penicillins.\nWhich of the statements given above are correct?",
+    od: "ଆଣ୍ଟିମାଇକ୍ରୋବାୟଲ୍ ପ୍ରତିରୋଧ (AMR) ଏବଂ 'ୱାନ୍ ହେଲଥ୍' ଢାଞ୍ଚା ସମ୍ପର୍କରେ ନିମ୍ନଲିଖିତ ଉକ୍ତିଗୁଡ଼ିକୁ ବିଚାର କରନ୍ତୁ:\n1. ପ୍ଲାଜମିଡ୍ ମାଧ୍ୟମରେ କ୍ଷୈତିଜ ଜିନ୍ ସ୍ଥାନାନ୍ତର ସହଭୋଜୀ ବ୍ୟାକ୍ଟେରିଆକୁ ରୋଗଜନକ ପ୍ରଜାତିଗୁଡ଼ିକୁ ପ୍ରତିରୋଧ ଜିନ୍ ସ୍ଥାନାନ୍ତର କରିବାକୁ ଅନୁମତି ଦିଏ।\n2. କୁକୁଡ଼ା ଏବଂ ପଶୁପାଳନରେ ଆଣ୍ଟିବାୟୋଟିକର ଉପ-ଚିକିତ୍ସାଗତ ବ୍ୟବହାର ବହୁ-ଔଷଧ ପ୍ରତିରୋଧୀ ଜୀବମାନଙ୍କ ପାଇଁ ଚୟନ ଚାପକୁ ତ୍ୱରାନ୍ୱିତ କରେ।\n3. କାର୍ବାପେନେମ୍-ପ୍ରତିରୋଧୀ ଏଣ୍ଟେରୋବ୍ୟାକ୍ଟେରିଆସି (CRE) ପ୍ରଥମ ପିଢ଼ିର ପେନିସିଲିନ୍ ଦ୍ୱାରା ସହଜରେ ନିଷ୍କ୍ରିୟ ହୋଇଯାଆନ୍ତି।\nଉପରୋକ୍ତ ଉକ୍ତିଗୁଡ଼ିକ ମଧ୍ୟରୁ କେଉଁଗୁଡ଼ିକ ସଠିକ୍?",
+    options: ["1 and 2 only / କେବଳ 1 ଏବଂ 2", "2 and 3 only / କେବଳ 2 ଏବଂ 3", "1 and 3 only / କେବଳ 1 ଏବଂ 3", "1, 2, and 3 / 1, 2 ଏବଂ 3"],
+    answer: 0,
+    exp: "CRE hydrolyse almost all beta-lactam antibiotics including penicillins (statement 3 is false)."
+  },
+  {
+    id: 16,
+    en: "In Decentralized Wastewater Treatment Systems (DEWATS) utilizing constructed wetlands, how is biological nitrogen removal sequentially achieved to prevent eutrophication in receiving water bodies?",
+    od: "ନିର୍ମିତ ଆର୍ଦ୍ରଭୂମି ବ୍ୟବହାର କରୁଥିବା ବିକେନ୍ଦ୍ରୀକୃତ ବର୍ଜ୍ୟଜଳ ବିଶୋଧନ ପ୍ରଣାଳୀ (DEWATS) ରେ, ଜଳାଶୟଗୁଡ଼ିକରେ ସୁପୋଷଣ ରୋକିବା ପାଇଁ ଜୈବିକ ନାଇଟ୍ରୋଜେନ୍ ନିଷ୍କାସନ କ୍ରମାନ୍ୱୟରେ କିପରି ହାସଲ କରାଯାଏ?",
+    options: [
+      "Aerobic nitrification of ammonium (NH4+) to nitrate (NO3-) by Nitrosomonas and Nitrobacter, followed by anoxic denitrification to nitrogen gas (N2) by heterotrophic bacteria / ନାଇଟ୍ରୋସୋମୋନାସ୍ ଏବଂ ନାଇଟ୍ରୋବ୍ୟାକ୍ଟର ଦ୍ୱାରା NH4+ ର NO3- ରେ ବାୟବୀୟ ନାଇଟ୍ରିଫିକେସନ୍, ଯାହା ପରେ N2 ଗ୍ୟାସରେ ଅଣ-ଅମ୍ଳଜାନଯୁକ୍ତ ଡିନାଇଟ୍ରିଫିକେସନ୍ ହୁଏ",
+      "Anaerobic reduction of nitrogen gas (N2) directly into ammonium chloride crystals at the water surface / ଜଳ ପୃଷ୍ଠରେ ନାଇଟ୍ରୋଜେନ୍ ଗ୍ୟାସର ସିଧାସଳଖ ଆମୋନିୟମ୍ କ୍ଲୋରାଇଡ୍ ସ୍ଫଟିକରେ ବିଘଟନ",
+      "Photochemical oxidation of dissolved oxygen into ozone by submerged aquatic macrophytes / ଦ୍ରବୀଭୂତ ଅମ୍ଳଜାନର ଓଜୋନରେ ଆଲୋକ-ରାସାୟନିକ ଅକ୍ସିଡେସନ୍",
+      "Direct precipitation of nitrate ions using sodium chloride dosing / ସୋଡିୟମ୍ କ୍ଲୋରାଇଡ୍ ବ୍ୟବହାର କରି ନାଇଟ୍ରେଟ୍ ଆୟନଗୁଡ଼ିକର ପ୍ରତ୍ୟକ୍ଷ ଅବକ୍ଷେପଣ"
+    ],
+    answer: 0,
+    exp: "Sequential aerobic nitrification (NH4+ -> NO3-) followed by anoxic denitrification (NO3- -> N2) removes nitrogen."
+  },
+  {
+    id: 17,
+    en: "Which epidemiological and biochemical rationale explains why co-formulated Low-Osmolarity Oral Rehydration Salts (ORS) containing both glucose and sodium ions effectively reverses cholera-induced dehydration?",
+    od: "କେଉଁ ଜୈବ-ରାସାୟନିକ ତର୍କ ଏହା ସ୍ପଷ୍ଟ କରେ ଯେ ଗ୍ଲୁକୋଜ୍ ଏବଂ ସୋଡିୟମ୍ ଆୟନ୍ ଉଭୟ ଥିବା କମ୍-ଅସମୋଲାରିଟି ORS ହଇଜା-ଜନିତ ଜଳଶୂନ୍ୟତାକୁ ପ୍ରଭାବଶାଳୀ ଭାବରେ କିପରି ଦୂର କରିଥାଏ?",
+    options: [
+      "Enterotoxins leave the intestinal SGLT1 sodium-glucose cotransporter intact, enabling coupled active transport of Na+ and glucose followed by passive osmotic water absorption / ଏଣ୍ଟେରୋଟକ୍ସିନ୍ ଅନ୍ତନଳୀର SGLT1 ସୋଡିୟମ୍-ଗ୍ଲୁକୋଜ୍ ସହ-ପରିବାହକକୁ ଅକ୍ଷୁଣ୍ଣ ରଖେ, ଯାହା ଦ୍ୱାରା Na+ ଏବଂ ଗ୍ଲୁକୋଜର ଯୁଗ୍ମ ପରିବହନ ଏବଂ ପରାସରଣୀୟ ଜଳ ଅବଶୋଷଣ ସମ୍ଭବ ହୁଏ",
+      "Glucose directly binds and denatures the Vibrio cholerae toxin protein inside the gastric lumen / ଗ୍ଲୁକୋଜ୍ ସିଧାସଳଖ ଭିବ୍ରିଓ କଲେରି ବିଷ ପ୍ରୋଟିନକୁ ନଷ୍ଟ କରିଦିଏ",
+      "High osmolarity draws intracellular water out of enterocytes into the intestinal lumen to flush out bacteria / ଉଚ୍ଚ ଅସମୋଲାରିଟି କୋଷଗୁଡ଼ିକରୁ ଜଳକୁ ଅନ୍ତନଳୀ ମଧ୍ୟକୁ ଟାଣିଆଣେ",
+      "Sodium ions inhibit all aquaporin channels in the renal collecting duct / ସୋଡିୟମ୍ ଆୟନ୍ ସମସ୍ତ ଆକ୍ୱାପୋରିନ୍ ଚ୍ୟାନେଲକୁ ବାଧା ଦିଏ"
+    ],
+    answer: 0,
+    exp: "SGLT1 remains functional during cholera, allowing coupled Na+-glucose uptake and osmotic water absorption."
+  },
+  {
+    id: 18,
+    en: "Why is the presence of Escherichia coli (E. coli) used globally as the primary microbiological indicator of drinking water safety rather than testing directly for every individual waterborne pathogen?",
+    od: "ପ୍ରତ୍ୟେକ ଜଳବାହିତ ରୋଗଜୀବାଣୁର ଅଲଗା ଅଲଗା ପରୀକ୍ଷା କରିବା ପରିବର୍ତ୍ତେ ପାନୀୟ ଜଳ ସୁରକ୍ଷାର ପ୍ରାଥମିକ ଅଣୁଜୀବବିଜ୍ଞାନ ସୂଚକ ଭାବରେ ଏସଚେରିଚିଆ କୋଲାଇ (E. coli) ର ଉପସ୍ଥିତିକୁ କାହିଁକି ବ୍ୟବହାର କରାଯାଏ?",
+    options: [
+      "E. coli is abundant in human and warm-blooded animal faeces, survives similarly to bacterial pathogens, and is faster and more economical to assay / E. coli ମନୁଷ୍ୟ ଏବଂ ଉଷ୍ମ-ରକ୍ତଯୁକ୍ତ ପ୍ରାଣୀଙ୍କ ମଳରେ ପ୍ରଚୁର ପରିମାଣରେ ଥାଏ, ଜୀବାଣୁ ରୋଗଜନକଙ୍କ ପରି ବଞ୍ଚିରହେ ଏବଂ ଏହାର ପରୀକ୍ଷା ଦ୍ରୁତ ଓ ଶସ୍ତା ଅଟେ",
+      "E. coli is the only microorganism capable of causing waterborne diseases in humans / E. coli ଜଳବାହିତ ରୋଗ ସୃଷ୍ଟି କରୁଥିବା ଏକମାତ୍ର ଅଣୁଜୀବ ଅଟେ",
+      "E. coli turns contaminated water bright blue under visible sunlight / E. coli ସୂର୍ଯ୍ୟାଲୋକରେ ଦୂଷିତ ଜଳକୁ ଉଜ୍ଜ୍ୱଳ ନୀଳ ରଙ୍ଗ କରିଦିଏ",
+      "E. coli completely eliminates heavy metals like arsenic and fluoride from groundwater / E. coli ଭୂତଳ ଜଳରୁ ଆର୍ସେନିକ୍ ଏବଂ ଫ୍ଲୋରାଇଡ୍ ଦୂର କରିଦିଏ"
+    ],
+    answer: 0,
+    exp: "E. coli reliably indicates recent faecal contamination and is rapid and economical to test."
+  },
+  {
+    id: 19,
+    en: "Consider the following statements regarding the scientific basis of traditional Indian intercropping systems (such as sorghum/pearl millet intercropped with pigeon pea):\n1. Deep-rooted legumes fix atmospheric nitrogen via Rhizobium symbiosis, reducing synthetic nitrogen fertiliser requirements for companion cereals.\n2. Complementary root architectures partition soil moisture and nutrients across different soil horizons, improving the Land Equivalent Ratio (LER > 1).\n3. Allelopathic root exudates from monoculture cereals always sterilise soil mycorrhizal fungi.\nWhich of the statements given above are correct?",
+    od: "ପାରମ୍ପରିକ ଭାରତୀୟ ଅନ୍ତଃଫସଲ ପ୍ରଣାଳୀର (ଯେପରିକି ହରଡ଼ ସହିତ ଜୁଆର/ବାଜରା ଚାଷ) ବୈଜ୍ଞାନିକ ଆଧାର ସମ୍ପର୍କରେ ନିମ୍ନଲିଖିତ ଉକ୍ତିଗୁଡ଼ିକୁ ବିଚାର କରନ୍ତୁ:\n1. ଗଭୀର ଚେର ବିଶିଷ୍ଟ ଡାଲିଜାତୀୟ ଫସଲ ରାଇଜୋବିୟମ୍ ସହଜୀବିତା ମାଧ୍ୟମରେ ବାୟୁମଣ୍ଡଳୀୟ ନାଇଟ୍ରୋଜେନ୍ ସ୍ଥିରୀକରଣ କରନ୍ତି।\n2. ପରିପୂରକ ଚେର ଗଠନ ବିଭିନ୍ନ ମୃତ୍ତିକା ସ୍ତରରୁ ଆର୍ଦ୍ରତା ଏବଂ ପୋଷକ ତତ୍ତ୍ୱ ବ୍ୟବହାର କରେ, ଯାହା LER > 1 କୁ ଉନ୍ନତ କରେ।\n3. ଏକକ ଶସ୍ୟ ଫସଲରୁ ନିର୍ଗତ ଆଲିଲୋପାଥିକ୍ ଚେର ସ୍ରାବ ସର୍ବଦା ମୃତ୍ତିକାର ମାଇକୋରାଇଜାଲ୍ କବକକୁ ନଷ୍ଟ କରିଦିଏ।\nଉପରୋକ୍ତ ଉକ୍ତିଗୁଡ଼ିକ ମଧ୍ୟରୁ କେଉଁଗୁଡ଼ିକ ସଠିକ୍?",
+    options: ["1 and 2 only / କେବଳ 1 ଏବଂ 2", "2 and 3 only / କେବଳ 2 ଏବଂ 3", "1 and 3 only / କେବଳ 1 ଏବଂ 3", "1, 2, and 3 / 1, 2 ଏବଂ 3"],
+    answer: 0,
+    exp: "Legumes fix nitrogen (1) and root partitioning boosts LER > 1 (2). Statement 3 is false."
+  },
+  {
+    id: 20,
+    en: "Traditional tank cascade systems (such as Ery systems in Tamil Nadu or Ahar-Pyne in Bihar) remain hydrologically resilient under erratic monsoon regimes primarily because:",
+    od: "ପାରମ୍ପରିକ ପୋଖରୀ ଶୃଙ୍ଖଳା ପ୍ରଣାଳୀ (ଯେପରିକି ତାମିଲନାଡୁର ଏରୀ କିମ୍ବା ବିହାରର ଆହର-ପାଇନ୍ ପ୍ରଣାଳୀ) ଅନିୟମିତ ମୌସୁମୀ ପରିସ୍ଥିତିରେ ମୁଖ୍ୟତଃ ଜଳବିଜ୍ଞାନ ଦୃଷ୍ଟିରୁ ସହନଶୀଳ ରହିଥାଏ କାରଣ:",
+    options: [
+      "Overflow from upper catchment tanks recharges shallow unconfined aquifers and feeds downstream tanks sequentially, moderating peak flood velocity and extending soil moisture availability / ଉପର ପୋଖରୀର ଅତିରିକ୍ତ ଜଳ ଅଗଭୀର ଜଳଭଣ୍ଡାରକୁ ପୁନଃଭରଣ କରେ ଏବଂ କ୍ରମାନ୍ୱୟରେ ତଳ ପୋଖରୀଗୁଡ଼ିକୁ ପୂର୍ଣ୍ଣ କରେ, ଯାହା ବନ୍ୟାର ବେଗ କମ୍ କରେ ଏବଂ ମୃତ୍ତିକାର ଆର୍ଦ୍ରତା ବଜାୟ ରଖେ",
+      "They use impermeable synthetic geomembranes to prevent any groundwater percolation / ସେମାନେ ଭୂତଳ ଜଳ ନିଷ୍କାସନ ରୋକିବା ପାଇଁ ଅଭେଦ୍ୟ ଜିଓମେମ୍ବ୍ରେନ୍ ବ୍ୟବହାର କରନ୍ତି",
+      "They rely on high-pressure fossil-fuel pumps to lift river water uphill against gravity / ସେମାନେ ନଦୀ ଜଳକୁ ଉପରକୁ ଉଠାଇବା ପାଇଁ ଉଚ୍ଚ-ଚାପ ପମ୍ପ ଉପରେ ନିର୍ଭର କରନ୍ତି",
+      "They increase surface water evaporation rates to induce localized convective rainfall / ସେମାନେ ଭୂପୃଷ୍ଠ ଜଳ ବାଷ୍ପୀଭବନ ହାର ବୃଦ୍ଧି କରନ୍ତି"
+    ],
+    answer: 0,
+    exp: "Cascading tanks harvest runoff sequentially, reducing flood peaks while recharging shallow aquifers."
+  },
+  {
+    id: 21,
+    en: "In traditional zero-budget and natural farming formulations like Jeevamrutha or Panchagavya, what is the primary agronomic role of adding pulse flour (besan) and jaggery alongside indigenous cow dung and urine?",
+    od: "ଜୀବାମୃତ କିମ୍ବା ପଞ୍ଚଗବ୍ୟ ଭଳି ପାରମ୍ପରିକ ପ୍ରାକୃତିକ କୃଷି ପ୍ରସ୍ତୁତିରେ ଦେଶୀ ଗାଈ ଗୋବର ଏବଂ ଗୋମୂତ୍ର ସହିତ ବେସନ ଏବଂ ଗୁଡ଼ ମିଶାଇବାର ପ୍ରାଥମିକ କୃଷିଗତ ଭୂମିକା କ’ଣ?",
+    options: [
+      "Jaggery provides readily assimilable carbon and pulse flour provides nitrogen/proteins to accelerate exponential multiplication of beneficial soil microbes during fermentation / ଗୁଡ଼ ସହଜରେ ଅବଶୋଷିତ ହେଉଥିବା କାର୍ବନ ପ୍ରଦାନ କରେ ଏବଂ ବେସନ କିଣ୍ୱନ ସମୟରେ ଉପକାରୀ ମୃତ୍ତିକା ଅଣୁଜୀବମାନଙ୍କର ଦ୍ରୁତ ବୃଦ୍ଧି ପାଇଁ ନାଇଟ୍ରୋଜେନ୍/ପ୍ରୋଟିନ୍ ଯୋଗାଇଥାଏ",
+      "They react chemically to synthesise high-purity ammonium nitrate crystals / ସେମାନେ ଆମୋନିୟମ୍ ନାଇଟ୍ରେଟ୍ ସ୍ଫଟିକ ସୃଷ୍ଟି କରନ୍ତି",
+      "They act as systemic synthetic organophosphate insecticides that paralyse pollinators / ସେମାନେ ସିନ୍ଥେଟିକ୍ କୀଟନାଶକ ଭାବରେ କାର୍ଯ୍ୟ କରନ୍ତି",
+      "They raise soil pH above 11.5 to sterilise all soil organic matter / ସେମାନେ ମାଟିର pH 11.5 ରୁ ଅଧିକ ବଢ଼ାଇ ଦିଅନ୍ତି"
+    ],
+    answer: 0,
+    exp: "Jaggery supplies carbon and pulse flour supplies nitrogen/proteins as microbial fermentation media."
+  },
+  {
+    id: 22,
+    en: "Azadirachtin, the principal bioactive compound extracted from traditional neem (Azadirachta indica) seed kernel preparations used in pest management, protects crops primarily by:",
+    od: "କୀଟ ପରିଚାଳନାରେ ବ୍ୟବହୃତ ପାରମ୍ପରିକ ନିମ୍ବ (Azadirachta indica) ମଞ୍ଜିର ଅର୍କରୁ ପ୍ରାପ୍ତ ପ୍ରମୁଖ ଜୈବ-ସକ୍ରିୟ ଯୌଗିକ ଆଜାଡିରାକ୍ଟିନ୍ ମୁଖ୍ୟତଃ ଫସଲକୁ କିପରି ସୁରକ୍ଷା ଦିଏ?",
+    options: [
+      "Acting as an insect antifeedant and growth regulator that disrupts ecdysone hormone synthesis and moulting / ଏକ କୀଟ ଭକ୍ଷଣ-ରୋଧୀ ଏବଂ ବୃଦ୍ଧି ନିୟନ୍ତ୍ରକ ଭାବରେ କାର୍ଯ୍ୟ କରି ଯାହା ଏକଡାଇସୋନ୍ ହରମୋନ୍ ସଂଶ୍ଳେଷଣ ଏବଂ ନିର୍ମାଚନ (moulting) କୁ ବାଧା ଦିଏ",
+      "Acting as a broad-spectrum herbicide that dissolves plant cell walls / ଏକ ତୃଣକନାଶୀ ଭାବରେ କାର୍ଯ୍ୟ କରି ଯାହା ଉଦ୍ଭିଦ କୋଷ ପ୍ରାଚୀରକୁ ଦ୍ରବୀଭୂତ କରିଦିଏ",
+      "Converting atmospheric nitrogen directly into urea on leaf surfaces / ପତ୍ର ପୃଷ୍ଠରେ ବାୟୁମଣ୍ଡଳୀୟ ନାଇଟ୍ରୋଜେନକୁ ସିଧାସଳଖ ୟୁରିଆରେ ପରିଣତ କରି",
+      "Freezing insect hemolymph at ambient tropical temperatures / ପରିବେଶ ତାପମାତ୍ରାରେ କୀଟମାନଙ୍କର ହିମୋଲିମ୍ଫକୁ ଜମାଇ ଦେଇ"
+    ],
+    answer: 0,
+    exp: "Azadirachtin acts as an antifeedant and blocks ecdysone hormone synthesis required for insect moulting."
+  },
+  {
+    id: 23,
+    en: "In off-grid rural cold-storage units designed to reduce post-harvest horticultural losses without continuous diesel generator backup, Phase Change Materials (PCMs) are integrated into thermal walls because PCMs:",
+    od: "ନିରନ୍ତର ଡିଜେଲ ଜେନେରେଟର ବ୍ୟାକଅପ୍ ବିନା ଅମଳ ପରବର୍ତ୍ତୀ କ୍ଷତି କମ୍ କରିବା ପାଇଁ ଡିଜାଇନ୍ ହୋଇଥିବା ଅଫ୍-ଗ୍ରିଡ୍ ଗ୍ରାମୀଣ ଶୀତଳ ଭଣ୍ଡାର ୟୁନିଟଗୁଡ଼ିକର ତାପଜ କାନ୍ଥରେ ଫେଜ୍ ଚେଞ୍ଜ୍ ମ୍ୟାଟେରିଆଲ୍ (PCMs) ସଂଯୁକ୍ତ କରାଯାଏ, କାରଣ PCMs:",
+    options: [
+      "Absorb and release large amounts of latent heat of fusion at a nearly constant target temperature during solid–liquid phase transitions / କଠିନ-ତରଳ ଅବସ୍ଥା ପରିବର୍ତ୍ତନ ସମୟରେ ପ୍ରାୟ ସ୍ଥିର ଲକ୍ଷ୍ୟ ତାପମାତ୍ରାରେ ଗଳନର ଗୁପ୍ତ ତାପ (latent heat) ର ବଡ଼ ପରିମାଣକୁ ଅବଶୋଷଣ ଏବଂ ମୁକ୍ତ କରନ୍ତି",
+      "Generate electrical current directly via the Seebeck effect when exposed to darkness / ଅନ୍ଧକାର ସଂସ୍ପର୍ଶରେ ଆସିଲେ ସିବେକ୍ ପ୍ରଭାବ ମାଧ୍ୟମରେ ବିଦ୍ୟୁତ୍ ଉତ୍ପାଦନ କରନ୍ତି",
+      "Lower the boiling point of water inside fruits to prevent microbial spoilage / ଫଳ ଭିତରେ ଥିବା ଜଳର ସ୍ଫୁଟନାଙ୍କ କମ୍ କରନ୍ତି",
+      "Convert infrared radiation inside the chamber into ultraviolet germicidal rays / ଇନଫ୍ରାରେଡ୍ ବିକିରଣକୁ ଅତିବାଇଗଣୀ ଜୀବାଣୁନାଶକ ରଶ୍ମିରେ ପରିଣତ କରନ୍ତି"
+    ],
+    answer: 0,
+    exp: "PCMs store and release latent heat of fusion at a near-constant temperature during off-grid hours."
+  },
+  {
+    id: 24,
+    en: "A rural micro-enterprise processes paddy husk into amorphous silica and activated carbon rather than burning it in open fields. Which physicochemical condition during controlled combustion is critical to obtaining reactive amorphous silica rather than crystalline cristobalite?",
+    od: "ଏକ ଗ୍ରାମୀଣ ସୂକ୍ଷ୍ମ-ଉଦ୍ୟୋଗ ଧାନ କୁଣ୍ଡାକୁ ଖୋଲା କ୍ଷେତରେ ପୋଡ଼ିବା ପରିବର୍ତ୍ତେ ସେଥିରୁ ଅନାକାର ସିଲିକା (amorphous silica) ଏବଂ ସକ୍ରିୟ କାର୍ବନ ପ୍ରସ୍ତୁତ କରେ। ସ୍ଫଟିକୀୟ କ୍ରିଷ୍ଟୋବାଲାଇଟ୍ ପରିବର୍ତ୍ତେ ଅନାକାର ସିଲିକା ପାଇବା ପାଇଁ କେଉଁ ଅବସ୍ଥା ଗୁରୁତ୍ୱପୂର୍ଣ୍ଣ?",
+    options: [
+      "Maintaining controlled combustion temperatures below ~700 °C with adequate air flow to prevent structural crystallisation of SiO2 / SiO2 ର ଗଠନମୂଳକ ସ୍ଫଟିକୀକରଣ ରୋକିବା ପାଇଁ ପର୍ଯ୍ୟାପ୍ତ ବାୟୁ ପ୍ରବାହ ସହିତ ~700 °C ରୁ କମ୍ ନିୟନ୍ତ୍ରିତ ଦହନ ତାପମାତ୍ରା ବଜାୟ ରଖିବା",
+      "Heating the husk above 1,600 °C in a closed blast furnace / କୁଣ୍ଡାକୁ 1,600 °C ରୁ ଅଧିକ ତାପମାତ୍ରାରେ ଗରମ କରିବା",
+      "Soaking the ash in concentrated hydrofluoric acid prior to combustion / ଦହନ ପୂର୍ବରୁ ପାଉଁଶକୁ ଗାଢ଼ ହାଇଡ୍ରୋଫ୍ଲୋରିକ୍ ଏସିଡରେ ଭିଜାଇବା",
+      "Compressing raw wet husk at 500 atmospheres without thermal treatment / ବିନା ତାପଜ ଉପଚାରରେ କଞ୍ଚା ଓଦା କୁଣ୍ଡାକୁ 500 ବାୟୁମଣ୍ଡଳୀୟ ଚାପରେ ସଂକୁଚିତ କରିବା"
+    ],
+    answer: 0,
+    exp: "Combustion below ~700 °C yields reactive amorphous silica, whereas higher temperatures crystallise SiO2 into cristobalite."
+  },
+  {
+    id: 25,
+    en: "Consider a solar-powered Reverse Osmosis (RO) brackish water desalination plant installed in a fluoride-affected village. Why must the reject brine stream undergo controlled evaporation or zero-liquid-discharge (ZLD) management rather than direct surface discharge?",
+    od: "ଫ୍ଲୋରାଇଡ୍ ପ୍ରଭାବିତ ଗ୍ରାମରେ ସ୍ଥାପିତ ସୌର-ଶକ୍ତି ଚାଳିତ ରିଭର୍ସ ଅସମୋସିସ୍ (RO) ଲୁଣି ଜଳ ବିଶୋଧନ ପ୍ଲାଣ୍ଟରେ ପ୍ରତ୍ୟାଖ୍ୟାତ ଲୁଣି ଜଳ (reject brine) କୁ ସିଧାସଳଖ ଭୂପୃଷ୍ଠରେ ଛାଡ଼ିବା ପରିବର୍ତ୍ତେ ନିୟନ୍ତ୍ରିତ ବାଷ୍ପୀଭବନ କିମ୍ବା ZLD ପରିଚାଳନା ଦେଇ କାହିଁକି ନିଆଯିବା ଉଚିତ୍?",
+    options: [
+      "Reject brine contains hyper-concentrated Total Dissolved Solids (TDS) and fluoride ions that would salinise topsoil and re-contaminate shallow aquifers / ପ୍ରତ୍ୟାଖ୍ୟାତ ଲୁଣି ଜଳରେ ଅତ୍ୟଧିକ ଘନୀଭୂତ ମୋଟ ଦ୍ରବୀଭୂତ କଠିନ ପଦାର୍ଥ (TDS) ଏବଂ ଫ୍ଲୋରାଇଡ୍ ଆୟନ୍ ଥାଏ ଯାହା ଉପର ମାଟିକୁ ଲୁଣିଆ କରିଦେବ ଏବଂ ଅଗଭୀର ଜଳଭଣ୍ଡାରକୁ ପୁନର୍ବାର ଦୂଷିତ କରିବ",
+      "Reject brine is completely devoid of ions and causes hypotonic shock in freshwater fish / ପ୍ରତ୍ୟାଖ୍ୟାତ ଲୁଣି ଜଳ ସମ୍ପୂର୍ଣ୍ଣ ଆୟନ୍-ରହିତ ଅଟେ",
+      "Reject brine spontaneously ignites upon contact with atmospheric oxygen / ପ୍ରତ୍ୟାଖ୍ୟାତ ଲୁଣି ଜଳ ବାୟୁମଣ୍ଡଳୀୟ ଅମ୍ଳଜାନ ସଂସ୍ପର୍ଶରେ ଆସିଲେ ସ୍ୱତଃ ନିଆଁ ଧରିନିଏ",
+      "Reject brine accelerates ozone depletion in the upper stratosphere / ପ୍ରତ୍ୟାଖ୍ୟାତ ଲୁଣି ଜଳ ଓଜୋନ୍ କ୍ଷୟକୁ ତ୍ୱରାନ୍ୱିତ କରେ"
+    ],
+    answer: 0,
+    exp: "RO reject brine concentrates TDS and fluoride 2–4x, causing soil salinisation and aquifer re-contamination if discharged directly."
+  },
+  {
+    id: 26,
+    en: "Which low-cost post-harvest technology reduces grain spoilage in rural households by sealing dried grains inside airtight multilayer polyethylene bags, causing insect pests to suffocate from their own respiration?",
+    od: "କେଉଁ କମ୍ ଖର୍ଚ୍ଚ ବିଶିଷ୍ଟ ଅମଳ ପରବର୍ତ୍ତୀ ପ୍ରଯୁକ୍ତିବିଦ୍ୟା ଶୁଖିଲା ଶସ୍ୟକୁ ବାୟୁରୋଧୀ ବହୁସ୍ତରୀୟ ପଲିଥିନ୍ ବ୍ୟାଗ୍ ଭିତରେ ସିଲ୍ କରି ଗ୍ରାମୀଣ ପରିବାରରେ ଶସ୍ୟ ନଷ୍ଟ ହେବାକୁ କମ୍ କରିଥାଏ?",
+    options: [
+      "Hermetic storage bags / ହର୍ମେଟିକ୍ ସଂରକ୍ଷଣ ବ୍ୟାଗ୍ (ବାୟୁରୋଧୀ ବ୍ୟାଗ୍)",
+      "Open jute gunny sacks / ଖୋଲା ଝୋଟ ଅଖା ବସ୍ତା",
+      "Ultrasonic pest repellers / ଅଲଟ୍ରାସୋନିକ୍ କୀଟ ବିକର୍ଷକ",
+      "Cryogenic liquid nitrogen tanks / କ୍ରାୟୋଜେନିକ୍ ତରଳ ନାଇଟ୍ରୋଜେନ୍ ଟ୍ୟାଙ୍କ"
+    ],
+    answer: 0,
+    exp: "Hermetic storage bags trap respiratory CO2 and deplete O2, eliminating insect pests without chemical fumigants."
+  },
+  {
+    id: 27,
+    en: "In Doppler Weather Radar (DWR) networks used for early warning of severe cyclonic storms and cloudbursts, how does the radar simultaneously estimate precipitation intensity and wind velocity vector components?",
+    od: "ଭୀଷଣ ସାମୁଦ୍ରିକ ଝଡ଼ ଏବଂ ବାଦଲ ଫଟା ବର୍ଷାର ପ୍ରାରମ୍ଭିକ ଚେତାବନୀ ପାଇଁ ବ୍ୟବହୃତ ଡପଲର୍ ପାଣିପାଗ ରାଡାର୍ (DWR) ନେଟୱାର୍କରେ, ରାଡାର୍ ଏକକାଳୀନ ବର୍ଷାର ତୀବ୍ରତା ଏବଂ ପବନ ବେଗର ଆକଳନ କିପରି କରିଥାଏ?",
+    options: [
+      "Backscattered pulse power (reflectivity, Z) measures hydrometeor concentration/size, while the phase shift (Doppler frequency shift) between successive pulses measures radial wind velocity / ପଶ୍ଚାତ୍-ପ୍ରକୀର୍ଣ୍ଣିତ ପଲ୍ସ ଶକ୍ତି (ପ୍ରତିଫଳନତା, Z) ବର୍ଷା କଣିକାର ଘନତ୍ୱ ମାପେ, ଯେତେବେଳେ କି କ୍ରମାଗତ ପଲ୍ସ ମଧ୍ୟରେ କଳା ବିସ୍ଥାପନ (ଡପଲର୍ ଆବୃତ୍ତି ବିସ୍ଥାପନ) ଅରୀୟ ପବନ ବେଗ ମାପିଥାଏ",
+      "Ultraviolet absorption measures wind speed, while acoustic sonar echoes measure cloud temperature / ଅତିବାଇଗଣୀ ଅବଶୋଷଣ ପବନ ବେଗ ମାପେ",
+      "Gravitational lensing measures barometric pressure, while cosmic ray flux measures rainfall depth / ମାଧ୍ୟାକର୍ଷଣ ଲେନ୍ସିଂ ବାୟୁଚାପ ମାପେ",
+      "Infrared thermal emission measures wind direction, while geomagnetic induction measures hail size / ଇନଫ୍ରାରେଡ୍ ତାପଜ ନିର୍ଗମନ ପବନର ଦିଗ ମାପେ"
+    ],
+    answer: 0,
+    exp: "Radar reflectivity (Z) estimates precipitation intensity while Doppler phase shifts measure radial wind velocity."
+  },
+  {
+    id: 28,
+    en: "Why are base-isolation bearings (such as lead-rubber bearings) installed between the superstructure and foundation of critical hospitals in Seismic Zone V?",
+    od: "ଭୂକମ୍ପୀୟ ଜୋନ୍ V ରେ ଗୁରୁତ୍ୱପୂର୍ଣ୍ଣ ଡାକ୍ତରଖାନାଗୁଡ଼ିକର ଉପର ଗଠନ ଏବଂ ମୂଳଦୁଆ ମଧ୍ୟରେ ବେସ୍-ଆଇସୋଲେସନ୍ ବେୟାରିଂ କାହିଁକି ଲଗାଯାଏ?",
+    options: [
+      "They lengthen the fundamental natural period of the building and dissipate seismic energy, decoupling the superstructure from high-frequency horizontal ground accelerations / ସେମାନେ କୋଠାର ମୌଳିକ ପ୍ରାକୃତିକ ଆବର୍ତ୍ତକାଳ ବୃଦ୍ଧି କରନ୍ତି ଏବଂ ଭୂକମ୍ପୀୟ ଶକ୍ତିକୁ କ୍ଷୟ କରନ୍ତି, ଯାହା ଫଳରେ ଉପର ଗଠନ ଉଚ୍ଚ-ଆବୃତ୍ତି ବିଶିଷ୍ଟ କ୍ଷୈତିଜ ଭୂମି ତ୍ୱରଣରୁ ଅଲଗା ହୋଇଯାଏ",
+      "They rigidly anchor the building columns to bedrock to double its resonant frequency / ସେମାନେ କୋଠାର ଅନୁନାଦ ଆବୃତ୍ତିକୁ ଦୁଇଗୁଣ କରିଦିଅନ୍ତି",
+      "They cancel vertical gravitational acceleration during tectonic plate subduction / ସେମାନେ ଭୂଲମ୍ବ ମାଧ୍ୟାକର୍ଷଣ ତ୍ୱରଣକୁ ନିରସ୍ତ କରିଦିଅନ୍ତି",
+      "They convert seismic P-waves into electromagnetic waves radiated into the atmosphere / ସେମାନେ ଭୂକମ୍ପୀୟ P-ତରଙ୍ଗକୁ ବିଦ୍ୟୁତ୍-ଚୁମ୍ବକୀୟ ତରଙ୍ଗରେ ପରିଣତ କରିଦିଅନ୍ତି"
+    ],
+    answer: 0,
+    exp: "Base isolators lengthen the natural period of the building and damp horizontal seismic energy."
+  },
+  {
+    id: 29,
+    en: "In the Himalayan region, automated Glacial Lake Outburst Flood (GLOF) early warning systems combine Synthetic Aperture Radar (SAR) interferometry (InSAR) with in-situ lake sensors. What is the key operational advantage of satellite SAR over optical satellite imagery during monsoon cloudburst events?",
+    od: "ହିମାଳୟ ଅଞ୍ଚଳରେ, GLOF ପ୍ରାରମ୍ଭିକ ଚେତାବନୀ ପ୍ରଣାଳୀ SAR ଇଣ୍ଟରଫେରୋମେଟ୍ରି (InSAR) ବ୍ୟବହାର କରେ। ମୌସୁମୀ ବାଦଲ ଫଟା ବର୍ଷା ସମୟରେ ଅପ୍ଟିକାଲ୍ ଉପଗ୍ରହ ଚିତ୍ର ତୁଳନାରେ ଉପଗ୍ରହ SAR ର ମୁଖ୍ୟ କାର୍ଯ୍ୟକ୍ଷମ ଲାଭ କ’ଣ?",
+    options: [
+      "Active microwave SAR pulses penetrate dense cloud cover and operate day and night to detect millimetre-scale moraine dam deformation / ସକ୍ରିୟ ମାଇକ୍ରୋୱେଭ୍ SAR ପଲ୍ସ ଘନ ମେଘ ଆବରଣକୁ ଭେଦ କରିପାରେ ଏବଂ ମିଲିମିଟର-ସ୍ତରର ମୋରେନ୍ ବନ୍ଧ ବିକୃତି ଚିହ୍ନଟ କରିବା ପାଇଁ ଦିନରାତି କାର୍ଯ୍ୟ କରେ",
+      "SAR satellites orbit below cloud level inside mountain valleys / SAR ଉପଗ୍ରହଗୁଡ଼ିକ ପାର୍ବତ୍ୟ ଉପତ୍ୟକା ଭିତରେ ମେଘ ସ୍ତର ତଳେ ପରିକ୍ରମା କରନ୍ତି",
+      "SAR sensors measure the exact chemical pH of glacial meltwater from space / SAR ସେନ୍ସର ମହାକାଶରୁ ତରଳ ଜଳର ରାସାୟନିକ pH ମାପିଥାଏ",
+      "SAR imagery requires direct solar illumination reflected off snowpacks / SAR ଚିତ୍ର ପାଇଁ ପ୍ରତ୍ୟକ୍ଷ ସୌର ଆଲୋକ ଆବଶ୍ୟକ ହୁଏ"
+    ],
+    answer: 0,
+    exp: "Active microwave SAR penetrates cloud cover day and night to measure millimetre-scale ground deformation via InSAR."
+  },
+  {
+    id: 30,
+    en: "In coastal disaster risk reduction, why do dense mangrove belts (such as the Sundarbans or Bhitarkanika) significantly reduce inland structural damage during tropical cyclone storm surges?",
+    od: "ଉପକୂଳବର୍ତ୍ତୀ ବିପର୍ଯ୍ୟୟ ବିପଦ ହ୍ରାସ କ୍ଷେତ୍ରରେ, ଘନ ହେନ୍ତାଳ ବଣ (ଯେପରିକି ସୁନ୍ଦରବନ କିମ୍ବା ଭିତରକନିକା) ଗ୍ରୀଷ୍ମମଣ୍ଡଳୀୟ ବାତ୍ୟା ଜନିତ ସାମୁଦ୍ରିକ ଜୁଆର ସମୟରେ ଆଭ୍ୟନ୍ତରୀଣ ଗଠନମୂଳକ କ୍ଷୟକ୍ଷତିକୁ କାହିଁକି ଯଥେଷ୍ଟ କମ୍ କରିଥାଏ?",
+    options: [
+      "Complex aerial prop-root networks create hydraulic drag that dissipates wave energy and lowers storm surge water height / ଜଟିଳ ବାୟବୀୟ ଚେର ଜାଲ ଜଳଗତିକ ପ୍ରତିରୋଧ ସୃଷ୍ଟି କରେ ଯାହା ତରଙ୍ଗ ଶକ୍ତିକୁ କମ୍ କରେ ଏବଂ ସାମୁଦ୍ରିକ ଜୁଆରର ଉଚ୍ଚତା ହ୍ରାସ କରେ",
+      "Mangrove leaves absorb atmospheric pressure gradients to stop cyclone rotation / ହେନ୍ତାଳ ଗଛର ପତ୍ର ବାତ୍ୟାର ଘୂର୍ଣ୍ଣନ ରୋକିବା ପାଇଁ ବାୟୁମଣ୍ଡଳୀୟ ଚାପ ଅବଶୋଷଣ କରେ",
+      "Mangrove roots freeze seawater into solid ice barriers / ହେନ୍ତାଳ ଗଛର ଚେର ସମୁଦ୍ର ଜଳକୁ ବରଫ ପ୍ରତିବନ୍ଧକରେ ଜମାଇ ଦିଏ",
+      "Mangroves reflect incoming tsunami waves back toward the epicentre without energy loss / ହେନ୍ତାଳ ବଣ ଆସୁଥିବା ତରଙ୍ଗକୁ ବିନା ଶକ୍ତି କ୍ଷୟରେ ପ୍ରତିଫଳିତ କରେ"
+    ],
+    answer: 0,
+    exp: "Dense mangrove prop-root networks induce hydraulic drag that attenuates wave energy and lowers storm surge height."
+  }
+];
+
+
+
+let settings = getSettings();
+let examState = {
+  active: false,
+  submitted: false,
+  studentName: '',
+  studentMobile: '',
+  currentIndex: 0,
+  answers: Array(QUESTIONS.length).fill(null),
+  marked: Array(QUESTIONS.length).fill(false),
+  violations: 0,
+  violationLogs: [],
+  remainingSeconds: settings.durationMinutes * 60,
+  timerInterval: null,
+  startTime: null
+};
+
+function evaluateScheduleGate() {
+  settings = getSettings();
+  document.getElementById('ruleDuration').textContent = settings.durationMinutes;
+  document.getElementById('ruleViol').textContent = `${settings.maxViolations} violation limit`;
+
+  const gate = document.getElementById('scheduleGate');
+  const label = document.getElementById('gateLabel');
+  const countdownEl = document.getElementById('gateCountdown');
+  const startBtn = document.getElementById('startBtn');
+  const now = new Date();
+
+  document.getElementById('headerClock').textContent = now.toLocaleTimeString();
+
+  if (settings.startMode === 'scheduled' && settings.examStartTime) {
+    const startDt = new Date(settings.examStartTime);
+    if (!isNaN(startDt.getTime())) {
+      const diffMs = startDt.getTime() - now.getTime();
+      if (diffMs > 0) {
+        const totalSec = Math.ceil(diffMs / 1000);
+        const hrs = Math.floor(totalSec / 3600);
+        const mins = Math.floor((totalSec % 3600) / 60);
+        const secs = totalSec % 60;
+        gate.className = 'schedule-gate waiting';
+        label.innerHTML = `<strong>Exam Scheduled Start:</strong> ${startDt.toLocaleString()}`;
+        countdownEl.style.display = 'block';
+        countdownEl.textContent = `Starts in: ${String(hrs).padStart(2,'0')}:${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+        startBtn.disabled = true;
+        startBtn.textContent = 'Waiting for Scheduled Start Time...';
+        return { allowed: false, reason: 'Exam has not started yet.' };
+      }
+
+      if (settings.lateGraceMinutes > 0) {
+        const closeDt = new Date(startDt.getTime() + settings.lateGraceMinutes * 60000);
+        if (now.getTime() > closeDt.getTime()) {
+          gate.className = 'schedule-gate closed';
+          label.innerHTML = `<strong>Entry Gate Closed:</strong> Exam started at ${startDt.toLocaleString()} (Grace period of ${settings.lateGraceMinutes} min ended).`;
+          countdownEl.style.display = 'none';
+          startBtn.disabled = true;
+          startBtn.textContent = 'Entry Window Closed';
+          return { allowed: false, reason: 'Entry window has closed.' };
+        }
+      }
+
+      gate.className = 'schedule-gate';
+      label.innerHTML = `<strong>Exam Live Now!</strong> Started at ${startDt.toLocaleString()}`;
+      countdownEl.style.display = 'none';
+      startBtn.disabled = false;
+      startBtn.textContent = 'Enter Full-Screen & Start Exam';
+      return { allowed: true };
+    }
+  }
+
+  gate.className = 'schedule-gate';
+  label.innerHTML = `<strong>Exam Status:</strong> Open Now • Duration: ${settings.durationMinutes} Minutes`;
+  countdownEl.style.display = 'none';
+  startBtn.disabled = false;
+  startBtn.textContent = 'Enter Full-Screen & Start Exam';
+  return { allowed: true };
+}
+
+
+// Decode QR / URL parameters so scanning a QR code on mobile syncs Examiner schedule & optional student pass
+(function applyQrUrlParams() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const cfgParam = params.get('cfg');
+    if (cfgParam) {
+      const decoded = JSON.parse(decodeURIComponent(escape(atob(cfgParam))));
+      if (decoded && typeof decoded === 'object') {
+        const current = getSettings();
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...current, ...decoded }));
+        const banner = document.getElementById('qrBanner');
+        if (banner) {
+          banner.style.display = 'block';
+          document.getElementById('qrBannerText').textContent = 'Examiner schedule & security rules synced from QR Code.';
+        }
+      }
+    }
+    const qName = params.get('name');
+    const qMobile = params.get('mobile');
+    if (qName) document.getElementById('stuName').value = qName;
+    if (qMobile) document.getElementById('stuMobile').value = qMobile;
+    if (qName || qMobile) {
+      const banner = document.getElementById('qrBanner');
+      if (banner) {
+        banner.style.display = 'block';
+        document.getElementById('qrBannerText').textContent = 'Candidate pass details loaded from QR Code.';
+      }
+    }
+  } catch (e) {}
+})();
+
+async function handleQrImageUpload(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  try {
+    if ('BarcodeDetector' in window) {
+      const detector = new BarcodeDetector({ formats: ['qr_code'] });
+      const bitmap = await createImageBitmap(file);
+      const barcodes = await detector.detect(bitmap);
+      if (barcodes && barcodes.length > 0) {
+        processScannedQrText(barcodes[0].rawValue);
+        return;
+      }
+    }
+    alert('Tip: Point your mobile camera directly at the Examiner QR Code to open the login link automatically, or paste the QR link URL.');
+  } catch (err) {
+    alert('Unable to read QR image in this browser. Please scan the QR code directly using your phone camera.');
+  }
+}
+
+function processScannedQrText(raw) {
+  try {
+    const urlObj = new URL(raw);
+    window.location.href = urlObj.toString();
+  } catch (e) {
+    alert('Scanned QR Content: ' + raw);
+  }
+}
+
+evaluateScheduleGate();
+setInterval(() => {
+  if (!examState.active && !examState.submitted) {
+    evaluateScheduleGate();
+  }
+}, 1000);
+
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startExam() {
+  const gateCheck = evaluateScheduleGate();
+  if (!gateCheck.allowed) {
+    alert(gateCheck.reason);
+    return;
+  }
+
+  const name = document.getElementById('stuName').value.trim();
+  const mobile = document.getElementById('stuMobile').value.trim();
+
+  if (name.length < 2) {
+    alert('Please enter your full name.');
+    return;
+  }
+  if (!/^[6-9]\d{9}$/.test(mobile)) {
+    alert('Please enter a valid 10-digit Indian mobile number.');
+    return;
+  }
+
+  settings = getSettings();
+  examState = {
+    active: true,
+    submitted: false,
+    studentName: name,
+    studentMobile: mobile,
+    currentIndex: 0,
+    answers: Array(QUESTIONS.length).fill(null),
+    marked: Array(QUESTIONS.length).fill(false),
+    violations: 0,
+    violationLogs: [],
+    remainingSeconds: settings.durationMinutes * 60,
+    timerInterval: null,
+    startTime: new Date().toISOString()
+  };
+
+  document.getElementById('dispName').textContent = name;
+  document.getElementById('dispMobile').textContent = mobile;
+  updateViolationBadge();
+
+  if (document.documentElement.requestFullscreen) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  }
+
+  showView('viewExam');
+  buildPalette();
+  renderQuestion();
+  startTimer();
+}
+
+function startTimer() {
+  updateTimerDisplay();
+  examState.timerInterval = setInterval(() => {
+    if (!examState.active || examState.submitted) return;
+    examState.remainingSeconds--;
+    updateTimerDisplay();
+    if (examState.remainingSeconds <= 0) {
+      submitExam('Time Expired (Auto-Submitted)');
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const mins = Math.floor(Math.max(0, examState.remainingSeconds) / 60);
+  const secs = Math.max(0, examState.remainingSeconds) % 60;
+  const el = document.getElementById('dispTimer');
+  el.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  if (examState.remainingSeconds <= 120) el.classList.add('urgent');
+}
+
+function buildPalette() {
+  const grid = document.getElementById('paletteGrid');
+  grid.innerHTML = '';
+  QUESTIONS.forEach((q, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'p-btn';
+    btn.id = `pbtn_${idx}`;
+    btn.textContent = idx + 1;
+    btn.onclick = () => { examState.currentIndex = idx; renderQuestion(); };
+    grid.appendChild(btn);
+  });
+}
+
+function updatePalette() {
+  QUESTIONS.forEach((_, idx) => {
+    const btn = document.getElementById(`pbtn_${idx}`);
+    if (!btn) return;
+    btn.className = 'p-btn';
+    if (examState.answers[idx] !== null) btn.classList.add('answered');
+    else if (examState.marked[idx]) btn.classList.add('review');
+    if (idx === examState.currentIndex) btn.classList.add('current');
+  });
+}
+
+function renderQuestion() {
+  const idx = examState.currentIndex;
+  const q = QUESTIONS[idx];
+  document.getElementById('qCounter').textContent = `Question ${idx + 1} of ${QUESTIONS.length}`;
+  document.getElementById('qTextEn').innerHTML = q.en.replace(/\n/g, '<br>');
+  document.getElementById('qTextOd').innerHTML = q.od.replace(/\n/g, '<br>');
+
+  const optContainer = document.getElementById('optionsContainer');
+  optContainer.innerHTML = '';
+  const letters = ['A', 'B', 'C', 'D'];
+
+  q.options.forEach((optText, optIdx) => {
+    const div = document.createElement('div');
+    div.className = 'option-item' + (examState.answers[idx] === optIdx ? ' selected' : '');
+    div.innerHTML = `<span class="opt-key">${letters[optIdx]}</span><span>${optText}</span>`;
+    div.onclick = () => {
+      examState.answers[idx] = optIdx;
+      renderQuestion();
+    };
+    optContainer.appendChild(div);
+  });
+
+  updatePalette();
+}
+
+function nextQuestion() {
+  if (examState.currentIndex < QUESTIONS.length - 1) {
+    examState.currentIndex++;
+    renderQuestion();
+  }
+}
+
+function prevQuestion() {
+  if (examState.currentIndex > 0) {
+    examState.currentIndex--;
+    renderQuestion();
+  }
+}
+
+function clearResponse() {
+  examState.answers[examState.currentIndex] = null;
+  renderQuestion();
+}
+
+function toggleMarkReview() {
+  const idx = examState.currentIndex;
+  examState.marked[idx] = !examState.marked[idx];
+  updatePalette();
+}
+
+function confirmSubmit() {
+  const answeredCount = examState.answers.filter(a => a !== null).length;
+  if (confirm(`You have answered ${answeredCount} out of ${QUESTIONS.length} questions. Submit examination now?`)) {
+    submitExam('Manual Submission');
+  }
+}
+
+function updateViolationBadge() {
+  document.getElementById('dispViolations').textContent =
+    `Screen Violations: ${examState.violations} / ${settings.maxViolations}`;
+}
+
+function recordViolation(reason) {
+  if (!examState.active || examState.submitted) return;
+  examState.violations++;
+  examState.violationLogs.push(`${new Date().toLocaleTimeString()} - ${reason}`);
+  updateViolationBadge();
+
+  if (examState.violations >= settings.maxViolations) {
+    submitExam(`Screen Security Violation (${reason})`);
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && examState.active && !examState.submitted) {
+    recordViolation('Tab Switched / Browser Minimized');
+  }
+});
+
+window.addEventListener('blur', () => {
+  if (examState.active && !examState.submitted) {
+    recordViolation('Window Focus Lost (External App / AI / Google Opened)');
+  }
+});
+
+document.addEventListener('fullscreenchange', () => {
+  if (!document.fullscreenElement && examState.active && !examState.submitted) {
+    recordViolation('Exited Full-Screen Mode');
+  }
+});
+
+document.addEventListener('contextmenu', e => {
+  if (examState.active) e.preventDefault();
+});
+
+document.addEventListener('keydown', e => {
+  if (!examState.active || examState.submitted) return;
+  if (
+    e.key === 'F12' ||
+    e.key === 'PrintScreen' ||
+    (e.ctrlKey && ['c', 'v', 'x', 'u', 's', 'p', 't', 'n', 'w', 'tab'].includes(e.key.toLowerCase())) ||
+    (e.altKey && e.key === 'Tab')
+  ) {
+    e.preventDefault();
+    recordViolation(`Restricted Key (${e.key})`);
+  }
+});
+
+function submitExam(reason) {
+  if (examState.submitted) return;
+  examState.submitted = true;
+  examState.active = false;
+  clearInterval(examState.timerInterval);
+
+  if (document.fullscreenElement && document.exitFullscreen) {
+    document.exitFullscreen().catch(() => {});
+  }
+
+  let score = 0;
+  let attempted = 0;
+  QUESTIONS.forEach((q, idx) => {
+    if (examState.answers[idx] !== null) {
+      attempted++;
+      if (examState.answers[idx] === q.answer) score++;
+    }
+  });
+
+  const percentage = ((score / QUESTIONS.length) * 100).toFixed(1);
+  const isViolation = reason.toLowerCase().includes('violation');
+
+  try {
+    const existing = JSON.parse(localStorage.getItem(RESULTS_KEY)) || [];
+    existing.unshift({
+      name: examState.studentName,
+      mobile: examState.studentMobile,
+      score,
+      total: QUESTIONS.length,
+      percentage,
+      attempted,
+      violations: examState.violations,
+      reason,
+      submittedAt: new Date().toLocaleString(),
+      answers: examState.answers
+    });
+    localStorage.setItem(RESULTS_KEY, JSON.stringify(existing));
+  } catch (e) {}
+
+  const card = document.getElementById('resultCard');
+  if (isViolation) {
+    card.classList.add('violated');
+    const alertEl = document.getElementById('violationAlert');
+    alertEl.style.display = 'block';
+    alertEl.textContent = `EXAM AUTO-LOCKED: ${reason}. Recorded Violations: ${examState.violations}.`;
+  }
+
+  document.getElementById('resMeta').textContent =
+    `Candidate: ${examState.studentName} | Mobile: ${examState.studentMobile} | Submitted: ${new Date().toLocaleTimeString()}`;
+  document.getElementById('resAttempted').textContent = `${attempted} / ${QUESTIONS.length}`;
+  document.getElementById('resReason').textContent = isViolation ? 'Locked (Violation)' : reason;
+
+  showView('viewResult');
+}
+</script>
+</body>
+</html>
